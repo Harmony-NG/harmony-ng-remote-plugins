@@ -23,6 +23,7 @@ MAX_BYTES = 1024 * 1024
 ID_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,14}[a-z0-9])?$")
 VER_RE = re.compile(r"^(\d{1,3})\.(\d{1,3})\.(\d{1,3})$")
 SKIP = ("src", "build", "tests", "README.md")
+SKIP_SUFFIX = (".sh", ".tar.gz", ".tgz")
 
 
 def plugins() -> list[tuple[pathlib.Path, dict]]:
@@ -43,6 +44,10 @@ def plugins() -> list[tuple[pathlib.Path, dict]]:
                 problems.append('"version" must be x.y.z (0..255 each)')
             if "bundled" in meta:
                 problems.append('"bundled" is for the firmware\'s own copies')
+            if meta.get("type") == "app":
+                entry = str(meta.get("entrypoint", ""))
+                if not entry.startswith("bin/") or "/" in entry[4:] or not entry[4:]:
+                    problems.append('"entrypoint" must be a program in bin/')
             if problems:
                 raise SystemExit(f"{manifest.relative_to(ROOT)}: " + "; ".join(problems))
             out.append((folder, meta))
@@ -50,6 +55,9 @@ def plugins() -> list[tuple[pathlib.Path, dict]]:
 
 
 def pack(folder: pathlib.Path) -> bytes:
+    meta = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    if meta.get("type") == "app" and not (folder / meta["entrypoint"]).is_file():
+        raise SystemExit(f"{folder.name}: {meta['entrypoint']} is not built (run {folder.name}/build.sh)")
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz", format=tarfile.USTAR_FORMAT, compresslevel=9) as tar:
         def add(path: pathlib.Path) -> None:
@@ -74,7 +82,7 @@ def pack(folder: pathlib.Path) -> bytes:
                 tar.addfile(info, io.BytesIO(data))
         add(folder / "manifest.json")
         for child in sorted(folder.iterdir()):
-            if child.name != "manifest.json" and child.name not in SKIP:
+            if child.name != "manifest.json" and child.name not in SKIP and not child.name.endswith(SKIP_SUFFIX):
                 add(child)
     # the same bytes for the same files: no name or time in the gzip header
     raw = buf.getvalue()

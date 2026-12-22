@@ -1,0 +1,5 @@
+apps/*/bin/
+apps/*/build/
+dist/
+released/
+__pycache__/

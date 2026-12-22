@@ -15,6 +15,12 @@ These are not Hub plugins (those are in
 |---|---|---|
 | `aurora`, `dusk`, `tide` | theme | Colour variants of Colourful |
 | `original-aurora`, `original-dusk`, `original-tide` | theme | Colour variants of Original, each with its own wallpaper |
+| `snake` | app | A game: the SDK's canvas example |
+| `bt-pair` | app | Bluetooth pairing through the Hub (`bt.pair`, `devices.read`): the SDK's view example |
+| `doom` | app | The Doom engine ([doomgeneric](https://github.com/ozkl/doomgeneric), GPL-2.0). No game data: copy your own IWAD over USB, see [apps/doom](apps/doom/README.md) |
+
+Apps need a remote whose firmware runs plugin apps (plugin API 1), and sign-in on the Hub. Each app
+is under its own license where it has one (`apps/doom/LICENSE`); everything else is MIT.
 
 The six themes also come with the remote firmware ("bundled"). Installing one from here replaces
 the firmware's copy, and later firmware updates keep it; a removed one stays removed. Their
@@ -26,7 +32,11 @@ fonts and icons are those of the firmware's Colourful and Original themes (`"ass
 ```
 themes/<id>/manifest.json   "target": "remote", "type": "theme", id, name, version, ...
 themes/<id>/theme.json      the theme (palette, layout, fonts, wallpaper)
-apps/<id>/manifest.json     an app: its program in bin/, built with the SDK in harmony-ng
+apps/<id>/manifest.json     an app: build.sh builds its program into bin/ with sdk/
+apps/<id>/src/              the app's source (not packed)
+sdk/                        hng_app.h and remote_app_proto.h, the app SDK (one header), copied from
+                            tools/remote_plugin_sdk/ and payload/source/remote/ of harmony-ng
+tests/                      checks of the packing script (python3 -m unittest discover -s tests)
 repository.json             the catalog ("catalog": "remote-plugins"), written by CI
 repository.json.sig         its signature, checked by the Hub
 ```
@@ -34,14 +44,17 @@ repository.json.sig         its signature, checked by the Hub
 ## Releasing
 
 Change a plugin and raise `version` in its `manifest.json`. On `main`, CI
-(`.github/workflows/release.yml`) packs every plugin, publishes each new version as the release
+(`.github/workflows/release.yml`) runs the tests, builds the apps with the remote's toolchain
+(Bootlin `armv5-eabi--uclibc--stable-2026.08-1`), packs every plugin, publishes each new version as the release
 `<id>-v<version>` with `<id>-<version>.tar.gz`, rewrites `repository.json` from the published
-packages (URL, SHA-256, size) and signs it with the `OTA_SIGNING_KEY` secret. Without that secret
+packages (URL, SHA-256, size) and signs it with the `OTA_SIGNING_KEY` secret: the remote catalog key, which Hubs accept for this
+catalog only (`OTA_CATALOG_PUBKEYS` in harmony-ng), never for firmware. Without that secret
 the catalog is left unsigned and Hubs refuse it.
 
 To pack locally:
 
 ```sh
+CC=arm-buildroot-linux-uclibcgnueabi-gcc sh apps/snake/build.sh   # each app first
 python3 scripts/build_repository.py pack dist
 ```
 

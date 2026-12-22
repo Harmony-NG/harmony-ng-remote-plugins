@@ -1,0 +1,10 @@
+Doom for Harmony-NG screen remotes: doomgeneric (GPL-2.0, see LICENSE) with a platform layer
+for the remote plugin SDK.
+
+Source of this build:
+  https://github.com/Harmony-NG/harmony-ng-remote-plugins/tree/main/apps/doom
+  (src/doomgeneric_hng.c, and build.sh, which names the doomgeneric commit it builds)
+  https://github.com/ozkl/doomgeneric
+
+No game data is included. Copy your own IWAD (doom.wad, doom1.wad, doom2.wad, plutonia.wad,
+tnt.wad, freedoom1.wad or freedoom2.wad) to /data/plugin-data/doom on the remote.

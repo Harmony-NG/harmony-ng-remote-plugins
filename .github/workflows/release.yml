@@ -8,7 +8,7 @@ name: Release remote plugins
 on:
   push:
     branches: [main]
-    paths: ['themes/**', 'apps/**', 'scripts/**', '.github/workflows/release.yml']
+    paths: ['themes/**', 'apps/**', 'sdk/**', 'scripts/**', 'tests/**', '.github/workflows/release.yml']
   pull_request:
   workflow_dispatch:
 
@@ -22,8 +22,39 @@ permissions:
 jobs:
   pack:
     runs-on: ubuntu-latest
+    env:
+      TOOLCHAIN: armv5-eabi--uclibc--stable-2026.08-1
     steps:
       - uses: actions/checkout@v4
+
+      - name: Tests (the packing script, the apps' host checks)
+        run: |
+          python3 -m unittest discover -s tests -v
+          for t in apps/*/build.sh; do
+            if grep -q host-test "$t"; then echo "== $t host-test"; sh "$t" host-test; fi
+          done
+
+      # The remote root file system's toolchain (Harmony-NG/harmony-ng .github/workflows/ci.yml)
+      - name: Cache the ARM toolchain
+        id: toolchain
+        uses: actions/cache@v4
+        with:
+          path: toolchain/${{ env.TOOLCHAIN }}
+          key: bootlin-${{ env.TOOLCHAIN }}-2e78440c4b37
+      - name: ARM toolchain
+        if: steps.toolchain.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p toolchain
+          curl -fsSL -o "$RUNNER_TEMP/tc.tar.xz" "https://toolchains.bootlin.com/downloads/releases/toolchains/armv5-eabi/tarballs/$TOOLCHAIN.tar.xz"
+          echo "2e78440c4b37a9c84d6165f12fd2525e72bf88c32445e1c3400d1e01384c92ce  $RUNNER_TEMP/tc.tar.xz" | sha256sum -c -
+          tar -xJf "$RUNNER_TEMP/tc.tar.xz" -C toolchain
+
+      - name: Build the apps
+        run: |
+          export PATH="$PWD/toolchain/$TOOLCHAIN/bin:$PATH"
+          export CC=arm-buildroot-linux-uclibcgnueabi-gcc
+          for b in apps/*/build.sh; do echo "== $b"; sh "$b"; done
+
       - name: Pack
         run: python3 scripts/build_repository.py pack dist
       - uses: actions/upload-artifact@v4

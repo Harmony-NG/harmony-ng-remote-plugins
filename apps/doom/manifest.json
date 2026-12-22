@@ -1,0 +1,19 @@
+{
+  "target": "remote",
+  "type": "app",
+  "api": 1,
+  "id": "doom",
+  "name": "Doom (doomgeneric)",
+  "version": "1.0.0",
+  "description": "The Doom engine (doomgeneric, GPL-2.0). Bring your own IWAD: copy it to the app's data folder over USB.",
+  "author": "Harmony-NG",
+  "homepage": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/tree/main/apps/doom",
+  "platform": "v4-time64",
+  "libc": "static",
+  "entrypoint": "bin/doom",
+  "draw": "canvas",
+  "entries": ["apps"],
+  "keys": ["dpad", "ok", "back", "digits", "media", "colours", "channel"],
+  "memory_kb": 16384,
+  "permissions": []
+}
