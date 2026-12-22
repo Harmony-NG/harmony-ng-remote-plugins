@@ -1,0 +1,42 @@
+{
+  "name": "Signature Glass",
+  "needs": ["rows.glass", "navigation.footer", "footer.help", "wallpaper", "keypad.telephone"],
+  "palette": {
+    "bg": "#061021",
+    "card": "#142944",
+    "card_sel": "#125267",
+    "card_border": "#39627D",
+    "divider": "#264965",
+    "outline": "#262C35",
+    "text": "#F4FAFF",
+    "text_muted": "#A8C6DC",
+    "on_accent": "#0E1116",
+    "accent": "#59DAFE",
+    "success": "#65F5BE",
+    "danger": "#FF5A5A",
+    "danger_dim": "#5A2328",
+    "warning": "#FFC857",
+    "warning_bg": "#3A2F12",
+    "info": "#5AA9FF",
+    "header": "#081729",
+    "status_bg": "#081729",
+    "icon_well": "#11151B",
+    "icon_well_sel": "#0C424A",
+    "icon_well_border": "#262C35",
+    "icon_outline": "#3A424E"
+  },
+  "fonts": {
+    "main": "fonts/main.faa",
+    "main_large": "fonts/main_large.faa",
+    "main_xlarge": "fonts/main_xlarge.faa",
+    "title": "fonts/title.faa",
+    "title_large": "fonts/title_large.faa",
+    "title_xlarge": "fonts/title_xlarge.faa"
+  },
+  "layout": "list",
+  "wallpaper": "wallpaper.png",
+  "rows": "glass",
+  "navigation": "footer",
+  "footer_center": "help",
+  "keypad": "telephone"
+}
