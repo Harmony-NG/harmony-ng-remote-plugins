@@ -68,6 +68,20 @@
       "size": 10904
     },
     {
+      "id": "signature-glass",
+      "type": "theme",
+      "name": "Signature Glass",
+      "version": "1.0.0",
+      "description": "Translucent rows over a dark wallpaper, with a telephone keypad and a Help shortcut in the footer.",
+      "author": "taylormadearmy",
+      "api": 1,
+      "theme_api": 1,
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/signature-glass-v1.0.0/signature-glass-1.0.0.tar.gz",
+      "sha256": "fa5a99ad7a2b9863b9718fc3f85e2c8009e4737eed5cd9891c3df35613c7320b",
+      "size": 196797,
+      "preview": "https://raw.githubusercontent.com/Harmony-NG/harmony-ng-remote-plugins/main/themes/signature-glass/preview.png"
+    },
+    {
       "id": "tide",
       "type": "theme",
       "name": "Tide",
