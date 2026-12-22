@@ -1,0 +1,41 @@
+{
+  "name": "Dusk",
+  "palette": {
+    "bg": "#100911",
+    "card": "#25152A",
+    "card_sel": "#4D263E",
+    "card_border": "#A478A2",
+    "divider": "#4A3041",
+    "outline": "#50374F",
+    "text": "#F8FCFF",
+    "text_muted": "#DBC4DA",
+    "on_accent": "#341321",
+    "accent": "#FFBDA6",
+    "success": "#86F4D2",
+    "danger": "#FF757B",
+    "danger_dim": "#5A2328",
+    "warning": "#FFC857",
+    "warning_bg": "#3A2F12",
+    "info": "#FF8994",
+    "header": "#3A264D",
+    "status_bg": "#512960",
+    "icon_well": "#11151B",
+    "icon_well_sel": "#492D45",
+    "icon_well_border": "#262C35",
+    "icon_outline": "#3A424E"
+  },
+  "fonts": {
+    "main": "fonts/main.faa",
+    "main_large": "fonts/main_large.faa",
+    "main_xlarge": "fonts/main_xlarge.faa",
+    "title": "fonts/title.faa",
+    "title_large": "fonts/title_large.faa",
+    "title_xlarge": "fonts/title_xlarge.faa",
+    "display": "fonts/display.faa",
+    "progress": "fonts/progress.faa"
+  },
+  "icon_light": true,
+  "layout": "list",
+  "wallpaper": "none",
+  "assets": "colourful"
+}

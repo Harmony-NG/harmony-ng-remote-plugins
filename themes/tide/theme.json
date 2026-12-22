@@ -1,0 +1,41 @@
+{
+  "name": "Tide",
+  "palette": {
+    "bg": "#031317",
+    "card": "#0A1E31",
+    "card_sel": "#0B344E",
+    "card_border": "#668FAD",
+    "divider": "#17444D",
+    "outline": "#214B66",
+    "text": "#F8FCFF",
+    "text_muted": "#B7D2E4",
+    "on_accent": "#062138",
+    "accent": "#66DEFF",
+    "success": "#5FF4C9",
+    "danger": "#FF7675",
+    "danger_dim": "#5A2328",
+    "warning": "#FFC857",
+    "warning_bg": "#3A2F12",
+    "info": "#19ECE1",
+    "header": "#0A3254",
+    "status_bg": "#0D437D",
+    "icon_well": "#11151B",
+    "icon_well_sel": "#143F5F",
+    "icon_well_border": "#262C35",
+    "icon_outline": "#3A424E"
+  },
+  "fonts": {
+    "main": "fonts/main.faa",
+    "main_large": "fonts/main_large.faa",
+    "main_xlarge": "fonts/main_xlarge.faa",
+    "title": "fonts/title.faa",
+    "title_large": "fonts/title_large.faa",
+    "title_xlarge": "fonts/title_xlarge.faa",
+    "display": "fonts/display.faa",
+    "progress": "fonts/progress.faa"
+  },
+  "icon_light": true,
+  "layout": "list",
+  "wallpaper": "none",
+  "assets": "colourful"
+}

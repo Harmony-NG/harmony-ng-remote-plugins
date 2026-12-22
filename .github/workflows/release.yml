@@ -1,0 +1,94 @@
+name: Release remote plugins
+
+# Packs every plugin (themes/, apps/). On main, each plugin whose manifest version has no release
+# yet is published as the release <id>-v<version> with <id>-<version>.tar.gz; then repository.json
+# is rewritten from the published packages (URL, SHA-256, size), signed with OTA_SIGNING_KEY
+# (repository.json.sig, which the Hub checks for the official catalog) and committed to main.
+# Bump "version" in a plugin's manifest.json to release a new version.
+on:
+  push:
+    branches: [main]
+    paths: ['themes/**', 'apps/**', 'scripts/**', '.github/workflows/release.yml']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: release-remote-plugins
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pack
+        run: python3 scripts/build_repository.py pack dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: remote-plugins
+          path: dist
+
+  publish:
+    needs: pack
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: remote-plugins
+          path: dist
+
+      - name: Create releases for new versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p released
+          for f in dist/*.tar.gz; do
+            name=${f#dist/}; base=${name%.tar.gz}; id=${base%-*}; ver=${base##*-}
+            tag="$id-v$ver"
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "$tag already released"
+            else
+              printf '%s %s\n\nSHA-256 of %s: `%s`\n\nBuilt from %s.\n' "$id" "$ver" "$name" \
+                "$(sha256sum "$f" | cut -d' ' -f1)" "$GITHUB_SHA" > notes.md
+              gh release create "$tag" "$f" --target "$GITHUB_SHA" --title "$id $ver" --notes-file notes.md
+              echo "::notice::released $tag"
+            fi
+            # repository.json takes the SHA-256 of what is published, not of this build
+            gh release download "$tag" --pattern "$name" --dir released --clobber
+          done
+
+      - name: Update repository.json
+        env:
+          OTA_SIGNING_KEY: ${{ secrets.OTA_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          python3 scripts/build_repository.py index released \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download"
+          if [ -n "${OTA_SIGNING_KEY:-}" ]; then
+            curl -fsSL -o /tmp/ota_sign.c https://raw.githubusercontent.com/Harmony-NG/harmony-ng/main/tools/ota_sign.c
+            curl -fsSL -o /tmp/tweetnacl.c https://raw.githubusercontent.com/Harmony-NG/harmony-ng/main/payload/source/tweetnacl.c
+            curl -fsSL -o /tmp/tweetnacl.h https://raw.githubusercontent.com/Harmony-NG/harmony-ng/main/payload/source/tweetnacl.h
+            gcc -O2 -I/tmp -o /tmp/ota_sign /tmp/ota_sign.c /tmp/tweetnacl.c
+            /tmp/ota_sign sign repository.json > repository.json.sig
+          else
+            echo "::warning::OTA_SIGNING_KEY is not set: repository.json is not signed, and Hubs refuse the official catalog"
+          fi
+
+      - name: Commit repository.json
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add repository.json
+          [ -f repository.json.sig ] && git add repository.json.sig
+          if git diff --cached --quiet; then echo "repository.json unchanged"; exit 0; fi
+          git commit -m "chore: update repository.json"
+          git push

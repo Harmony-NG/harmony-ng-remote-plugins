@@ -1,0 +1,11 @@
+{
+  "target": "remote",
+  "type": "theme",
+  "api": 1,
+  "id": "original-tide",
+  "name": "Original Tide",
+  "version": "1.0.0",
+  "theme_api": 1,
+  "description": "A colour variant of Original, with its own wallpaper.",
+  "author": "Harmony-NG"
+}
