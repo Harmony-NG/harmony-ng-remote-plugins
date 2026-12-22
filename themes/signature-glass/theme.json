@@ -1,6 +1,6 @@
 {
   "name": "Signature Glass",
-  "needs": ["rows.glass", "navigation.footer", "footer.help"],
+  "needs": ["rows.glass", "navigation.footer", "footer.help", "wallpaper", "keypad.telephone"],
   "palette": {
     "bg": "#061021",
     "card": "#142944",
