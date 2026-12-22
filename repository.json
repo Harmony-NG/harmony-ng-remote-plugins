@@ -79,6 +79,51 @@
       "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/tide-v1.0.0/tide-1.0.0.tar.gz",
       "sha256": "069b2edf9f90eb5cb63756e0785f5491dc11ede3d54b64ed678b98943b16a9f1",
       "size": 649
+    },
+    {
+      "id": "bt-pair",
+      "type": "app",
+      "name": "Bluetooth pairing",
+      "version": "0.1.0",
+      "api": 1,
+      "platform": "v4-time64",
+      "libc": "static",
+      "permissions": [
+        "bt.pair",
+        "devices.read"
+      ],
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/bt-pair-v0.1.0/bt-pair-0.1.0.tar.gz",
+      "sha256": "c65ef20ede2ebde170799227bc0324eca2f03634f8aa8e9979ba452e6fcde7d7",
+      "size": 56200
+    },
+    {
+      "id": "doom",
+      "type": "app",
+      "name": "Doom (doomgeneric)",
+      "version": "1.0.0",
+      "description": "The Doom engine (doomgeneric, GPL-2.0). Bring your own IWAD: copy it to the app's data folder over USB.",
+      "author": "Harmony-NG",
+      "api": 1,
+      "platform": "v4-time64",
+      "libc": "static",
+      "permissions": [],
+      "homepage": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/tree/main/apps/doom",
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/doom-v1.0.0/doom-1.0.0.tar.gz",
+      "sha256": "dc981a476316842f059315dcdc8e6f431abbaa943feece846cc3ff08cddd8870",
+      "size": 237118
+    },
+    {
+      "id": "snake",
+      "type": "app",
+      "name": "Snake",
+      "version": "1.0.0",
+      "api": 1,
+      "platform": "v4-time64",
+      "libc": "static",
+      "permissions": [],
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/snake-v1.0.0/snake-1.0.0.tar.gz",
+      "sha256": "56700daed44aa303822f50c35739f0d68b1b0fe5a2960dfbef5882078dc8b855",
+      "size": 60921
     }
   ]
 }
