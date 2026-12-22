@@ -15,14 +15,15 @@ These are not Hub plugins (those are in
 |---|---|---|
 | `aurora`, `dusk`, `tide` | theme | Colour variants of Colourful |
 | `original-aurora`, `original-dusk`, `original-tide` | theme | Colour variants of Original, each with its own wallpaper |
+| `signature-glass` | theme | Translucent rows, telephone keypad and a Help shortcut in the footer |
 | `snake` | app | A game: the SDK's canvas example |
 | `bt-pair` | app | Bluetooth pairing through the Hub (`bt.pair`, `devices.read`): the SDK's view example |
 | `doom` | app | The Doom engine ([doomgeneric](https://github.com/ozkl/doomgeneric), GPL-2.0). No game data: copy your own IWAD over USB, see [apps/doom](apps/doom/README.md) |
 
 Apps need a remote whose firmware runs plugin apps (plugin API 1), and sign-in on the Hub. Each app
-is under its own license where it has one (`apps/doom/LICENSE`); everything else is MIT.
+is under its own license where it has one (`apps/doom/LICENSE`). Signature Glass includes [font and icon licences](themes/signature-glass/LICENSES.md). Everything else is MIT.
 
-The six themes also come with the remote firmware ("bundled"). Installing one from here replaces
+Aurora, Dusk, Tide and their Original variants ship with the remote firmware. Installing one from here replaces
 the firmware's copy, and later firmware updates keep it; a removed one stays removed. Their
 fonts and icons are those of the firmware's Colourful and Original themes (`"assets"` in
 `theme.json`), which are part of every remote.

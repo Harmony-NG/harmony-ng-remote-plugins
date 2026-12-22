@@ -1,0 +1,11 @@
+{
+  "target": "remote",
+  "type": "theme",
+  "api": 1,
+  "id": "signature-glass",
+  "name": "Signature Glass",
+  "version": "1.0.0",
+  "theme_api": 1,
+  "description": "Translucent rows over a dark wallpaper, with a telephone keypad and a Help shortcut in the footer.",
+  "author": "taylormadearmy"
+}
