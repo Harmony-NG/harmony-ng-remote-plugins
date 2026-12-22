@@ -27,9 +27,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Tests (the packing script, the apps' host checks)
+      - name: Tests (the packing script, the SDK, the apps' host checks)
         run: |
           python3 -m unittest discover -s tests -v
+          cc -Wall -Wextra -Werror -O2 -Isdk -o /tmp/test_hng_app sdk/tests/test_hng_app.c && /tmp/test_hng_app
           for t in apps/*/build.sh; do
             if grep -q host-test "$t"; then echo "== $t host-test"; sh "$t" host-test; fi
           done
