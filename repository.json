@@ -1,0 +1,84 @@
+{
+  "catalog": "remote-plugins",
+  "version": 1,
+  "plugins": [
+    {
+      "id": "aurora",
+      "type": "theme",
+      "name": "Aurora",
+      "version": "1.0.0",
+      "description": "A colour variant of Colourful.",
+      "author": "Harmony-NG",
+      "api": 1,
+      "theme_api": 1,
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/aurora-v1.0.0/aurora-1.0.0.tar.gz",
+      "sha256": "41715e56fe7893ea4d3ada3072fc8947ecc3279c3713ed37b9ca18e7c89d7663",
+      "size": 648
+    },
+    {
+      "id": "dusk",
+      "type": "theme",
+      "name": "Dusk",
+      "version": "1.0.0",
+      "description": "A colour variant of Colourful.",
+      "author": "Harmony-NG",
+      "api": 1,
+      "theme_api": 1,
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/dusk-v1.0.0/dusk-1.0.0.tar.gz",
+      "sha256": "b0b5def967b857cd5368accf96e0f6ffaf707ffafbc53d8349bf9d8ba4e0e290",
+      "size": 649
+    },
+    {
+      "id": "original-aurora",
+      "type": "theme",
+      "name": "Original Aurora",
+      "version": "1.0.0",
+      "description": "A colour variant of Original, with its own wallpaper.",
+      "author": "Harmony-NG",
+      "api": 1,
+      "theme_api": 1,
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/original-aurora-v1.0.0/original-aurora-1.0.0.tar.gz",
+      "sha256": "faa4a98bda24d32c372ff07837675c7f847e242b58a07b9112963c860270a903",
+      "size": 9982
+    },
+    {
+      "id": "original-dusk",
+      "type": "theme",
+      "name": "Original Dusk",
+      "version": "1.0.0",
+      "description": "A colour variant of Original, with its own wallpaper.",
+      "author": "Harmony-NG",
+      "api": 1,
+      "theme_api": 1,
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/original-dusk-v1.0.0/original-dusk-1.0.0.tar.gz",
+      "sha256": "dd5ddb76a3796d413bc14a0e0a1b86b87f38f95efc50b5277c0e603182fd8984",
+      "size": 10610
+    },
+    {
+      "id": "original-tide",
+      "type": "theme",
+      "name": "Original Tide",
+      "version": "1.0.0",
+      "description": "A colour variant of Original, with its own wallpaper.",
+      "author": "Harmony-NG",
+      "api": 1,
+      "theme_api": 1,
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/original-tide-v1.0.0/original-tide-1.0.0.tar.gz",
+      "sha256": "8d992fb7b420bac013b6e4854ed8d24edc87e3cffd07b688e0edbd3f05ad4e90",
+      "size": 10904
+    },
+    {
+      "id": "tide",
+      "type": "theme",
+      "name": "Tide",
+      "version": "1.0.0",
+      "description": "A colour variant of Colourful.",
+      "author": "Harmony-NG",
+      "api": 1,
+      "theme_api": 1,
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/tide-v1.0.0/tide-1.0.0.tar.gz",
+      "sha256": "069b2edf9f90eb5cb63756e0785f5491dc11ede3d54b64ed678b98943b16a9f1",
+      "size": 649
+    }
+  ]
+}
