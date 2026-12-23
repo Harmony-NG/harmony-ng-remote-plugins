@@ -13,6 +13,7 @@ These are not Hub plugins (those are in
 
 | Plugin | Type | |
 |---|---|---|
+| `dark`, `light` | theme | Light text on dark rows, and dark text on light rows |
 | `aurora`, `dusk`, `tide` | theme | Colour variants of Colourful |
 | `original-aurora`, `original-dusk`, `original-tide` | theme | Colour variants of Original, each with its own wallpaper |
 | `signature-glass` | theme | Translucent rows, telephone keypad and a Help shortcut in the footer |
@@ -21,12 +22,18 @@ These are not Hub plugins (those are in
 | `doom` | app | The Doom engine ([doomgeneric](https://github.com/ozkl/doomgeneric), GPL-2.0). No game data: copy your own IWAD over USB, see [apps/doom](apps/doom/README.md) |
 
 Apps need a remote whose firmware runs plugin apps (plugin API 1), and sign-in on the Hub. Each app
-is under its own license where it has one (`apps/doom/LICENSE`). Signature Glass includes [font and icon licenses](themes/signature-glass/LICENSES.md). Everything else is MIT.
+is under its own license where it has one (`apps/doom/LICENSE`). Signature Glass, Dark and Light include their font and icon licenses (`LICENSES.md` in each theme). Everything else is MIT.
 
 Aurora, Dusk, Tide and their Original variants ship with the remote firmware. Installing one from here replaces
 the firmware's copy, and later firmware updates keep it; a removed one stays removed. Their
 fonts and icons are those of the firmware's Colourful and Original themes (`"assets"` in
 `theme.json`), which are part of every remote.
+
+Dark and Light shipped with the remote firmware until it dropped them to keep its update small;
+they are built from `remote/themes` of harmony-ng with `tools/remote_render/build_theme.py`. A
+remote keeps the copy an older firmware installed, and installing one from here replaces it.
+They need Harmony-NG 4.0.2 or newer: older firmware refuses `dark` and `light` as reserved
+built-in names.
 
 ## Layout
 

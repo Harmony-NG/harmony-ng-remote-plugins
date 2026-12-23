@@ -1,0 +1,12 @@
+{
+  "target": "remote",
+  "type": "theme",
+  "api": 1,
+  "id": "dark",
+  "name": "Dark",
+  "version": "1.0.0",
+  "theme_api": 1,
+  "min_harmony_version": "4.0.2",
+  "description": "Light text on dark rows.",
+  "author": "Harmony-NG"
+}
