@@ -1,0 +1,41 @@
+{
+  "name": "Light",
+  "palette": {
+    "bg": "#EFF3F7",
+    "card": "#FFFFFF",
+    "card_sel": "#D3EAFE",
+    "card_border": "#A4B9CC",
+    "divider": "#C7D5E1",
+    "outline": "#B6CADA",
+    "text": "#0A2036",
+    "text_muted": "#40566E",
+    "on_accent": "#FFFFFF",
+    "accent": "#00569C",
+    "success": "#005E43",
+    "danger": "#A81835",
+    "danger_dim": "#FFD9E0",
+    "warning": "#7E3B00",
+    "warning_bg": "#FFF0CD",
+    "info": "#0081CC",
+    "header": "#E1EFF9",
+    "status_bg": "#FFFFFF",
+    "icon_well": "#EFF3F7",
+    "icon_well_sel": "#D4EAFA",
+    "icon_well_border": "#BBCEE0",
+    "icon_outline": "#495E72"
+  },
+  "line_art": "#124B72",
+  "glass_controls": true,
+  "fonts": {
+    "main": "fonts/main.faa",
+    "main_large": "fonts/main_large.faa",
+    "main_xlarge": "fonts/main_xlarge.faa",
+    "title": "fonts/title.faa",
+    "title_large": "fonts/title_large.faa",
+    "title_xlarge": "fonts/title_xlarge.faa",
+    "display": "fonts/display.faa",
+    "progress": "fonts/progress.faa"
+  },
+  "layout": "list",
+  "wallpaper": "none"
+}
