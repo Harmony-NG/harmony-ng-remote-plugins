@@ -16,6 +16,21 @@
       "size": 648
     },
     {
+      "id": "dark",
+      "type": "theme",
+      "name": "Dark",
+      "version": "1.0.0",
+      "description": "Light text on dark rows.",
+      "author": "Harmony-NG",
+      "api": 1,
+      "theme_api": 1,
+      "min_harmony_version": "4.0.2",
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/dark-v1.0.0/dark-1.0.0.tar.gz",
+      "sha256": "5e31583c19906aa0f01bc6262c0ff4dff55b58a8dcb75fb6081a54dc00c8a7e6",
+      "size": 241076,
+      "preview": "https://raw.githubusercontent.com/Harmony-NG/harmony-ng-remote-plugins/main/themes/dark/preview.png"
+    },
+    {
       "id": "dusk",
       "type": "theme",
       "name": "Dusk",
@@ -27,6 +42,21 @@
       "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/dusk-v1.0.0/dusk-1.0.0.tar.gz",
       "sha256": "b0b5def967b857cd5368accf96e0f6ffaf707ffafbc53d8349bf9d8ba4e0e290",
       "size": 649
+    },
+    {
+      "id": "light",
+      "type": "theme",
+      "name": "Light",
+      "version": "1.0.0",
+      "description": "Dark text on light rows.",
+      "author": "Harmony-NG",
+      "api": 1,
+      "theme_api": 1,
+      "min_harmony_version": "4.0.2",
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/light-v1.0.0/light-1.0.0.tar.gz",
+      "sha256": "26fb18eaf7f55d025e37fd00bdf3e43a63673feba6ccb2b04320f6550d87fd1b",
+      "size": 240424,
+      "preview": "https://raw.githubusercontent.com/Harmony-NG/harmony-ng-remote-plugins/main/themes/light/preview.png"
     },
     {
       "id": "original-aurora",
