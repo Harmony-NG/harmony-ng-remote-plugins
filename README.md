@@ -32,6 +32,8 @@ fonts and icons are those of the firmware's Colourful and Original themes (`"ass
 Dark and Light shipped with the remote firmware until it dropped them to keep its update small;
 they are built from `remote/themes` of harmony-ng with `tools/remote_render/build_theme.py`. A
 remote keeps the copy an older firmware installed, and installing one from here replaces it.
+They need Harmony-NG 4.0.2 or newer: older firmware refuses `dark` and `light` as reserved
+built-in names.
 
 ## Layout
 

@@ -28,12 +28,6 @@ SOFTWARE.
 
 ---
 
-### Third-Party & Component Licenses
-- **BTstack (`hub_btstack`)**: Free for non-commercial use, Copyright (c) BlueKitchen GmbH.
-- **cJSON (`payload/source/cJSON.*`)**: MIT License, Copyright (c) 2009-2017 Dave Gamble and cJSON contributors.
-- **stb libraries (`payload/source/stb_*`)**: MIT / Public Domain, Copyright (c) Sean Barrett.
-- **Dropbear (`dropbearmulti`)**: MIT/X11-style, Copyright (c) Matt Johnston.
-
 ### Trademark Notice
 Logitech, Harmony, and related marks are trademarks or registered trademarks of Logitech Europe S.A.
 This project is an independent community open-source effort to restore functionality to discontinued hardware and is not affiliated with, sponsored by, or endorsed by Logitech.
