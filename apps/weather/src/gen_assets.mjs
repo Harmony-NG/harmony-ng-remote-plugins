@@ -25,8 +25,10 @@ const drop=(s,c=C.sky)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><pa
 const wind=s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 13.500h15.500a3 3 0 1 1-3 3M3 18h7" fill="none" stroke="${C.cream}" stroke-width="2.300" stroke-linecap="round"/></svg>`;
 const hum=s=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 3c3.500 4.300 6 7.300 6 10.800a6 6 0 0 1-12 0C6 10.300 8.500 7.300 12 3z" fill="none" stroke="${C.cream}" stroke-width="2.200"/><path d="M8.500 14h7" stroke="${C.cream}" stroke-width="2.200"/></svg>`;
 const NAMES=['sun','moon','partly','partlynight','cloud','fog','drizzle','rain','storm','snow'];
-const ascii=[...Array(95)].map((_,i)=>32+i), latin=[...Array(96)].map((_,i)=>160+i), digits=[...'-0123456789'].map(c=>c.charCodeAt(0));
-const F=[['F12',12,500,[...ascii,176]],['F14',14,500,[...ascii,176]],['F15',15,600,[...ascii,...latin]],['F16',16,500,[...ascii,176]],['F17B',17,700,[...ascii,176]],['F20',20,600,[...ascii,176]],['F20B',20,700,[...digits,176]],['F34',34,600,[176]],['F50',50,600,digits],['F66',66,600,digits]];
+const ascii=[...Array(95)].map((_,i)=>32+i), range=(a,b)=>[...Array(b-a+1)].map((_,i)=>a+i), latin=range(160,255),
+ // the letters of the place's name: Latin with its accents, Greek, Cyrillic, dashes and apostrophes
+ name=[...ascii,...latin,...range(0x100,0x17F),...range(0x218,0x21B),0x386,...range(0x388,0x38A),0x38C,...range(0x38E,0x3A1),...range(0x3A3,0x3CE),...range(0x400,0x45F),0x490,0x491,...range(0x1E80,0x1E85),0x1E9E,...range(0x1EA0,0x1EF9),0x2013,0x2018,0x2019], digits=[...'-0123456789'].map(c=>c.charCodeAt(0));
+const F=[['F12',12,500,[...ascii,176]],['F14',14,500,[...ascii,176]],['F15',15,600,name],['F16',16,500,[...ascii,176]],['F17B',17,700,[...ascii,176]],['F20',20,600,[...ascii,176]],['F20B',20,700,[...digits,176]],['F34',34,600,[176]],['F50',50,600,digits],['F66',66,600,digits]];
 const I=[]; for(const n of NAMES)for(const [s,w] of [[104,1.55],[84,1.6],[38,2],[34,2]])I.push([`${n}_${s}`,s,icon(n,s,w)]);
 I.push(['drop_17',17,drop(17)],['drop_14',14,drop(14)],['drop_11',11,drop(11)],['wind_17',17,wind(17)],['hum_17',17,hum(17)]);
 const page=`<!doctype html><meta charset=utf-8><style>${ff(500,'Inter-Medium.ttf')+ff(600,'Inter-SemiBold.ttf')+ff(700,'Inter-Bold.ttf')}</style><pre id=o>wait</pre><script>

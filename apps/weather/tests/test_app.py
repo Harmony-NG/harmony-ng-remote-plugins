@@ -8,7 +8,7 @@ SDK = HERE + '/../../sdk'
 os.makedirs(OUT, exist_ok=True)
 sys.argv = ['shots', OUT]
 sys.path.insert(0, os.path.join(HERE, 'tests'))
-from shots import CASES, now  # noqa: E402
+from shots import CASES, D, H, now, off, state  # noqa: E402
 from fake_hub import App, MUSIC, NONE, entry  # noqa: E402
 os.environ['WX_NOW'] = str(now * 60)
 APP, EMU = OUT + '/weather', OUT + '/hng_emu'
@@ -212,7 +212,7 @@ def refused(a):
     check(a, 'another refusal says something else', a.frame() != denied)
     said = a.frame()
     a.deny, a.weather = {}, CASES['day']
-    check(a, 'and the weather comes in the end', a.until(lambda: len(a.frame()) > 230000 and a.frame() != said, 9))
+    check(a, 'and the weather comes in the end', a.until(lambda: len(a.frame()) > 230000 and a.frame() != said, 14))
 
 
 def silent(a):
@@ -231,6 +231,117 @@ def fetching(a):
     a.event(entry(**CASES['day']))
     a.do()
     check(a, 'the first weather shows as soon as the Hub has it', a.frame() != nothing)
+
+
+def crop(frame, x0, y0, x1, y1):
+    px = frame[-240 * 320 * 3:]
+    return b''.join(px[(y * 240 + x0) * 3:(y * 240 + x1) * 3] for y in range(y0, y1))
+
+
+def rows(frame, step):
+    """How many boxes of the hours or days page there are: lighter than the sky beside them"""
+    n = 0
+    while n < 6 and 36 + n * step + 20 < 300:
+        y = 36 + n * step + 20
+        if sum(crop(frame, 10, y, 14, y + 1)) - sum(crop(frame, 2, y, 6, y + 1)) < 100:
+            break
+        n += 1
+    return n
+
+
+def fits(frame):
+    """No text in the 4 px at either side, from y 130 to 240"""
+    return max(crop(frame, 0, 130, 4, 240) + crop(frame, 236, 130, 240, 240)) < 150
+
+
+def aged(a, hours, days, same=None):
+    """A forecast from a while ago: hours and days that passed are gone. same: a new forecast that starts with those left"""
+    a.until(lambda: a.count('devices.command'))
+    a.do()
+    a.do('right')
+    h = a.frame()
+    a.do('right')
+    d = a.frame()
+    check(a, '%d hours and %d days are left' % (hours, days), (rows(h, 43), rows(d, 52)) == (hours, days))
+    check(a, 'its text fits', fits(h) and fits(d))
+    if same:
+        a.event(entry(**same))
+        a.do('left')
+        check(a, 'the first one is the running hour', crop(a.frame(), 0, 36, 240, 36 + 43 * hours) == crop(h, 0, 36, 240, 36 + 43 * hours))
+        check(a, 'and the title tells how many', crop(a.frame(), 25, 5, 130, 30) != crop(h, 25, 5, 130, 30))
+
+
+def quiet(a, event):
+    """The forecast service fails: the plugin has no weather, and the Hub tells of changes only"""
+    a.until(lambda: a.count('devices.command'))
+    a.do(wait=20)
+    check(a, 'the Hub is not asked over and over while it has no weather', a.count('devices.command') == (1 if event else 3) and a.count('devices.list') == 1)
+    before = a.frame()
+    a.event(entry(**CASES['day']))
+    a.do()
+    check(a, 'and the weather shows when it comes', a.frame() != before)
+
+
+def names(a):
+    a.until(lambda: a.count('devices.command'))
+    a.do()
+
+    def title(place):
+        a.event(entry(**{**CASES['day'], 'app': place}))
+        a.do(wait=.5)
+        return crop(a.frame(), 25, 5, 160, 30)
+    none = title('')
+    for place, wrong in (('Gda\u0144sk', 'Gdask'), ('\u0141\u00f3d\u017a', '\u00f3d'), ('\u0397\u03c1\u03ac\u03ba\u03bb\u03b5\u03b9\u03bf', ''), ('\u041a\u0438\u0457\u0432', ''), ('H\u1ed9i An', 'Hi An'), ('L\u2019Aquila', 'LAquila')):
+        t = title(place)
+        check(a, 'every letter of %s is drawn' % place, t not in (none, title(wrong)))
+    for place in ('\u05d7\u05d9\u05e4\u05d4', '\u6771\u4eac', 'Oslo \U0001f327'):
+        check(a, 'a name with letters the font lacks is "Weather" (%s)' % place, title(place) == none)
+
+
+def impostor(a):
+    """A TV whose name has "weather" in it comes first"""
+    check(a, 'the next device is asked', a.until(lambda: a.calls and a.calls[-1][2].get('deviceId') == '20', 14))
+    a.do()
+    seen = a.frame()
+    a.do('right')
+    check(a, 'and its weather shows', a.frame() != seen)
+    n = a.count('devices.command')
+    a.event(entry(device='5', available=True, power='on', app='Netflix'))
+    a.do(wait=6)
+    check(a, 'the TV is not asked again', a.count('devices.command') == n)
+
+
+def cabin(a):
+    a.until(lambda: a.count('devices.command'))
+    a.do()
+    one = a.frame()
+    a.event(entry(**{**CASES['wetnight'], 'device': '21'}))
+    a.do()
+    check(a, 'with two places the first one stays', a.frame() == one)
+    a.event(NONE)
+    a.event(entry(**{**CASES['wetnight'], 'device': '21'}))
+    a.do()
+    check(a, 'also while it has no weather', a.frame() == one)
+
+
+def many(a):
+    """devices.list does not fit the gateway's 4 KB"""
+    data = a.dir + '-data'
+    os.makedirs(data, exist_ok=True)
+    big = {'devices.list': (413, 'answer too large')}
+    first = App(EMU, APP, a.dir + '-first', deny=big, weather=CASES['day'], env={'EMU_DATA': data})
+    check(a, 'it follows the events instead', first.until(lambda: first.subscribed, 3))
+    first.do(wait=7)
+    check(a, 'and does not ask for the list again', first.count('devices.list') == 1)
+    before = first.frame()
+    check(a, 'its text fits', fits(before))
+    first.event(MUSIC, entry(**CASES['day']))
+    first.do()
+    check(a, 'the device that has weather is it', first.frame() != before)
+    first.end()
+    later = App(EMU, APP, a.dir + '-again', deny=big, weather=CASES['wetnight'], env={'EMU_DATA': data, 'WX_NOW': str((now + 24 * 60) * 60)})
+    check(a, 'the next start knows it', later.until(lambda: later.count('devices.command') and later.calls[-1][2]['deviceId'] == '20', 3))
+    later.end()
 
 
 def renumbered(a):
@@ -280,6 +391,16 @@ JOBS = [('pages', pages, {'weather': CASES['day']}), ('frames', frames, {'weathe
         ('leave-early', lambda a: leave(a, 'finger up 20 18'), {'deny': {'devices.list': (403, 'x')}}), ('fingers', fingers, {'weather': CASES['day']}), ('leave-next', lambda a: past(a, 'next', 'right', 'swipe 200 150 90 150', 'swipe 200 150 90 150'), {'weather': CASES['day'], 'env': {'EMU_ENTRY': 'page'}}), ('leave-back', lambda a: past(a, 'previous', 'right', 'left', 'swipe 40 150 200 150'), {'weather': CASES['day'], 'env': {'EMU_ENTRY': 'page'}}),
         ('leave-dpad', lambda a: past(a, 'next', 'right', 'right', 'right'), {'weather': CASES['day'], 'env': {'EMU_ENTRY': 'page'}}), ('leave-empty', lambda a: past(a, 'next', 'ok', 'right'), {'env': {'EMU_ENTRY': 'page'}}),
         ('kept', lambda a: kept(a, True), {}), ('kept-old', lambda a: kept(a, False), {}), ('news', news, {'weather': CASES['day']}), ('overtaken', overtaken, {'weather': CASES['day'], 'event_first': True}), ('lost', lost, {'weather': CASES['day'], 'lose': 2}), ('asleep', asleep, {'weather': CASES['day']}), ('refused', refused, {'deny': {'devices.list': (403, 'needs the permission')}}), ('silent', silent, {'silent': True}),
+        ('aged-hours', lambda a: aged(a, 4, 5, state(now, off(11, 15), 3, 7, 5, 11, H[2:] + H[:2], 3, 50, 20, 'F', D, 'Cloudy')), {'weather': CASES['old']}),
+        ('aged-all', lambda a: aged(a, 0, 5), {'weather': state(now - 480, off(17, 0), 3, 7, 5, 10, H, 3, 50, 20, 'F', D, 'Cloudy')}),
+        ('aged-midnight', lambda a: aged(a, 4, 4), {'weather': state(now - 165, off(2, 15), 3, 7, 5, 0, H, 3, 50, 20, 'F', D, 'Cloudy')}),
+        ('aged-days', lambda a: aged(a, 0, 3), {'weather': state(now - 2880, off(12, 0), 3, 7, 5, 13, H, 3, 50, 20, 'F', D, 'Cloudy')}),
+        ('aged-week', lambda a: aged(a, 0, 0), {'weather': state(now - 10080, off(12, 0), 3, 7, 5, 13, H, 3, 50, 20, 'F', D, 'Cloudy')}),
+        ('quiet-event', lambda a: quiet(a, True), {}), ('quiet', lambda a: quiet(a, False), {'lose': 99}), ('names', names, {'weather': CASES['day']}), ('many', many, {}),
+        ('two-places', cabin, {'weather': CASES['day'], 'names': [('20', 'My Weather'), ('21', 'Weather Cabin')]}),
+        ('impostor-refuse', impostor, {'weather': CASES['day'], 'names': [('5', 'Weather Channel TV'), ('20', 'Weather')], 'other': {'5': 'refuse'}}),
+        ('impostor-none', impostor, {'weather': CASES['day'], 'names': [('5', 'Weather Channel TV'), ('20', 'Weather')], 'other': {'5': 'none'}}),
+        ('impostor-quiet', impostor, {'weather': CASES['day'], 'names': [('5', 'Weather Channel TV'), ('20', 'Weather')], 'other': {'5': 'quiet'}}),
         ('fetching', fetching, {}), ('renumbered', renumbered, {'weather': CASES['day']})] + \
        [('garbage%d' % k, lambda a, k=k: garbage(a, k), {'weather': CASES['day']}) for k in range(6)] + [('extreme-' + n, lambda a, n=n: extremes(a, n), {'weather': CASES[n]}) for n in CASES]
 
@@ -298,7 +419,7 @@ def run(job):
         check(a, 'stops when told (%r)' % e, False)
 
 
-with ThreadPoolExecutor(6) as ex:
+with ThreadPoolExecutor(12) as ex:
     list(ex.map(run, JOBS))
 for n, w, ok in results:
     if not ok or n[:4] not in ('garb', 'extr'):

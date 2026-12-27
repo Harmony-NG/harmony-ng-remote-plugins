@@ -12,8 +12,8 @@ The remote has no network, so the Hub fetches the weather. It needs Harmony-NG 4
 2. a **Weather** device (Device Studio > Add Device) with your town, whose state source is the plugin;
 3. this app on the remote, with its permissions accepted.
 
-The app uses the first device whose name has "weather" in it. Fahrenheit or Celsius and the name at
-the top are settings of that device.
+The app uses the first device whose name has "weather" in it and that gives weather. Fahrenheit or
+Celsius and the name at the top are settings of that device.
 
 ## Keys
 
@@ -29,6 +29,13 @@ page the half of the screen where the swipe ended decides.
 
 The app keeps the last weather in its own folder. When that is less than 3 hours old, it shows at once
 the next time, and the new weather follows.
+
+When the Hub sends no newer forecast, the hours and days that have passed go, and the first page says
+how old the weather is. While the Hub has no weather at all, the app waits for the Hub's event and
+asks again after 1 minute, then 2, up to every 5. On a Hub with so many devices that it cannot list
+them for an app, the app waits for the next weather event, which can take 15 minutes the first time.
+
+The place's name can have Latin, Greek and Cyrillic letters. A name with others shows as "Weather".
 
 ## As a page of the remote
 

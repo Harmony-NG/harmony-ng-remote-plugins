@@ -19,6 +19,7 @@ class App:
         self.dir, self.weather, self.calls, self.lock = out, weather, [], threading.Lock()
         self.names = [('1', 'BR "TV"'), ('15', 'A8'), ('20', 'My Weather')]
         self.deny = {}          # call -> (code, error)
+        self.other = {}         # device id -> what it does with Refresh: 'refuse', 'none' (reports no weather) or 'quiet' (no event)
         self.silent = False     # answers nothing
         self.subscribed = False
         self.lose = 0           # so many weather events are replaced by another device's: the Hub keeps the latest only
@@ -65,6 +66,8 @@ class App:
                 result = {'expires_in': 600}
             elif call == 'devices.command' and args.get('deviceId') not in [i for i, _ in self.names]:
                 code, error = 404, 'Device not found'
+            elif call == 'devices.command' and self.other.get(args['deviceId']) == 'refuse':
+                code, error = 400, 'Unknown command'
             elif call != 'devices.command':
                 code, error = 404, 'no service'
             if self.event_first and call == 'devices.command' and code == 200:
@@ -74,6 +77,10 @@ class App:
             if not self.event_first and call == 'devices.command' and code == 200 and args.get('command') == 'Refresh':
                 time.sleep(.05)
                 self.event(MUSIC)  # another device's news comes first
+                if args['deviceId'] in self.other:
+                    if self.other[args['deviceId']] == 'none':
+                        self.event(entry(device=args['deviceId'], available=True, power='on', app='Netflix'))
+                    continue
                 if self.lose > 0:
                     self.lose -= 1
                     continue

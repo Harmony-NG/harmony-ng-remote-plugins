@@ -21,10 +21,13 @@
 #define DAYS 5
 #define ROUND_MS 300000 /* subscribe and refresh again: a subscription lasts 10 minutes */
 #define RETRY_MS 5000
+#define REFUSED_MAX_MS 60000 /* a Hub that refuses is asked again after RETRY_MS, twice that and so on up to this */
+#define NONE_MS 60000 /* no weather yet: its event is waited for, and asked for again after this, twice that, up to ROUND_MS */
 #define ANSWER_MS 8000
 #define EVENT_MS 3000 /* the Hub keeps only the latest event for an app: another device's may replace ours */
 #define FRAME_MS 700
 #define TRIES 3
+#define MATCHES 8 /* devices with "weather" in their name */
 #define SWIPE 24 /* px */
 #define KEEP_MIN 180 /* weather kept from the last time shows until then */
 #define OLD_MIN 90 /* older than this: the page says so */
@@ -33,7 +36,7 @@ typedef struct { int code, night, temp, rain; } hour_t;
 typedef struct { int code, high, low, rain; } day_t;
 typedef struct {
     bool ok;
-    char place[40], text[40];
+    char id[64], place[40], text[40];
     long at_min;
     int offset, code, night, temp, feels, wind, humidity, rain, metric, sunrise, sunset, first_hour, high, low;
     hour_t hour[HOURS];
@@ -80,7 +83,7 @@ static bool wx_parse(const char *json, wx_t *out) {
 
 /* The last weather stays in the app's own folder: the next start shows it at once, before the Hub answers */
 #define KEEP_FILE "weather"
-static const char KEEP_MARK[8] = "wx-1.1";
+static const char KEEP_MARK[8] = "wx-1.2";
 
 static void keep(const wx_t *w) {
     static long at_min;
@@ -91,44 +94,92 @@ static void keep(const wx_t *w) {
     if (fclose(f) == 0 && ok) at_min = w->at_min;
 }
 
-static bool kept(wx_t *out) {
+/* id: the device it came from, also when the weather itself is too old */
+static bool kept(wx_t *out, char id[64]) {
     char mark[sizeof(KEEP_MARK)];
     wx_t w;
     FILE *f = fopen(KEEP_FILE, "rb");
     if (!f) return false;
     bool ok = fread(mark, sizeof(mark), 1, f) == 1 && memcmp(mark, KEEP_MARK, sizeof(mark)) == 0 && fread(&w, sizeof(w), 1, f) == 1;
     fclose(f);
+    if (ok) snprintf(id, 64, "%.63s", w.id);
     long age = ok ? (long)(time(NULL) / 60) - w.at_min : -1;
     if (age < 0 || age > KEEP_MIN) return false;
     *out = w;
     return true;
 }
 
-/* The device of {"devices":[{"id":"20","name":"Weather"},...]} whose name contains "weather" */
-static bool find_device(const char *json, char *id, size_t sz) {
+/* ---- which device ---- */
+
+static char s_ids[MATCHES][64]; /* those whose name contains "weather", in the Hub's order */
+static int s_ids_n, s_try;      /* s_try: the one that is asked */
+static bool s_any;              /* all were asked, or the Hub could not list them: the first that has weather is it */
+static char s_known[64];        /* the one that gave weather */
+
+/* {"devices":[{"id":"20","name":"Weather"},...]} */
+static void find_devices(const char *json) {
     const char *p = json;
-    while ((p = strstr(p, "{\"id\":")) != NULL) {
+    s_ids_n = s_try = 0;
+    s_any = false;
+    while (s_ids_n < MATCHES && (p = strstr(p, "{\"id\":")) != NULL) {
         char name[128];
         const char *next = strstr(p + 1, "{\"id\":"), *nm = strstr(p, "\"name\":");
         if (nm && (!next || nm < next) && hng_json_str(nm, "name", name, sizeof(name))) {
             for (char *c = name; *c; c++) *c = (char)tolower((unsigned char)*c);
-            if (strstr(name, "weather")) return hng_json_str(p, "id", id, sz) && id[0];
+            char *id = s_ids[s_ids_n];
+            if (strstr(name, "weather") && hng_json_str(p, "id", id, sizeof(s_ids[0])) && id[0]) {
+                if (strcmp(id, s_known) == 0) s_try = s_ids_n;
+                s_ids_n++;
+            }
         }
         p++;
     }
+    if (!s_ids_n || strcmp(s_ids[s_try], s_known) != 0) s_known[0] = '\0';
+}
+
+static const char *device(void) { return s_known[0] ? s_known : s_ids_n ? s_ids[s_try] : ""; }
+
+/* The one asked gave no weather: on to the next. False when there is none, or it did give weather before */
+static bool next_device(void) {
+    if (s_known[0] && s_ids_n) return false;
+    s_known[0] = '\0';
+    if (s_try + 1 < s_ids_n) {
+        s_try++;
+        return true;
+    }
+    s_try = 0;
+    s_any = true;
     return false;
+}
+
+static bool may_be_it(const char *id) {
+    if (strcmp(id, device()) == 0) return true;
+    if (s_known[0] || !s_any) return false;
+    for (int i = 0; i < s_ids_n; i++)
+        if (strcmp(id, s_ids[i]) == 0) return true;
+    return !s_ids_n;
 }
 
 /* The weather out of a device_state event, which may carry other devices too. 1 the weather, 0 the
  * device has none now, -1 the event is not about it */
-static int from_event(const char *json, const char *id, wx_t *out) {
-    char key[96], one[2048];
-    snprintf(key, sizeof(key), "{\"device\":\"%s\"", id);
-    const char *p = strstr(json, key);
-    if (!p) return -1;
-    const char *next = strstr(p + 1, "{\"device\":");
-    snprintf(one, sizeof(one), "%.*s", next ? (int)(next - p) : (int)strlen(p), p);
-    return wx_parse(one, out);
+static int from_event(const char *json, wx_t *out) {
+    static const char MARK[] = "{\"device\":\"";
+    int got = -1;
+    for (const char *p = strstr(json, MARK), *next; p; p = next) {
+        char one[2048], id[64];
+        wx_t w;
+        next = strstr(p + 1, MARK);
+        snprintf(one, sizeof(one), "%.*s", next ? (int)(next - p) : (int)strlen(p), p);
+        if (!hng_json_str(one, "device", id, sizeof(id)) || !may_be_it(id)) continue;
+        if (wx_parse(one, &w)) {
+            snprintf(w.id, sizeof(w.id), "%s", id);
+            snprintf(s_known, sizeof(s_known), "%s", id);
+            *out = w;
+            return 1;
+        }
+        if (strcmp(id, device()) == 0) got = 0;
+    }
+    return got;
 }
 
 /* ---- drawing ---- */
@@ -159,22 +210,32 @@ static void dot(rgb_t *px, int x, int y, rgb_t c, int a) {
     *p = (rgb_t){ blend(p->r, c.r, a), blend(p->g, c.g, a), blend(p->b, c.b, a) };
 }
 
-/* One letter of UTF-8 text (up to U+07FF, all the fonts hold) */
+/* One letter of UTF-8 text (up to U+FFFF) */
 static int utf8(const char **s) {
     const uint8_t *p = (const uint8_t *)*s;
     if ((p[0] & 0xE0) == 0xC0 && (p[1] & 0xC0) == 0x80) {
         *s += 2;
         return (p[0] & 31) << 6 | (p[1] & 63);
     }
+    if ((p[0] & 0xF0) == 0xE0 && (p[1] & 0xC0) == 0x80 && (p[2] & 0xC0) == 0x80) {
+        *s += 3;
+        return (p[0] & 15) << 12 | (p[1] & 63) << 6 | (p[2] & 63);
+    }
     (*s)++;
     while ((**(const uint8_t **)s & 0xC0) == 0x80) (*s)++;
-    return p[0] < 0x80 ? p[0] : '?';
+    return p[0] < 0x80 ? p[0] : 0xFFFF;
 }
 
 static const wx_glyph_t *glyph(const wx_font_t *f, int code) {
     for (int i = 0; i < f->n; i++)
         if (f->g[i].code == code) return &f->g[i];
     return NULL;
+}
+
+static bool can_draw(const wx_font_t *f, const char *s) {
+    while (*s)
+        if (!glyph(f, utf8(&s))) return false;
+    return true;
 }
 
 /* track: extra space after each letter, 1/16 px */
@@ -335,7 +396,7 @@ static void tile(rgb_t *px, int x, int id, const char *value, const char *label)
 
 static void draw_now(rgb_t *px, const wx_t *w, const char *clock, long age_min) {
     char s[64];
-    top(px, w->place, clock);
+    top(px, can_draw(&F15, w->place) ? w->place : "Weather", clock);
     snprintf(s, sizeof(s), "%d", w->temp);
     bool wide = strlen(s) > 2;
     const wx_font_t *f = wide ? &F50 : &F66;
@@ -368,12 +429,27 @@ static void draw_now(rgb_t *px, const wx_t *w, const char *clock, long age_min) 
     tile(px, 162, IC_HUM_17, s, "Humidity");
 }
 
-static void draw_hours(rgb_t *px, const wx_t *w, const char *clock) {
-    top(px, "Next 6 Hours", clock);
-    for (int i = 0; i < HOURS; i++) {
+/* "Next 6 Hours", less those that passed since the weather was fetched */
+static void next_title(rgb_t *px, int n, const char *one, const char *clock) {
+    char t[24];
+    if (n == 1) snprintf(t, sizeof(t), "Next %s", one);
+    else snprintf(t, sizeof(t), "Next %d %ss", n, one);
+    top(px, n ? t : "Old Forecast", clock);
+    if (n) return;
+    text_c(px, &F20, W / 2, 150, "Forecast Too Old", WHITE);
+    text_c(px, &F14, W / 2, 175, "The Hub has no newer one", SOFT);
+}
+
+/* at, now: minutes since 1970 where the weather is */
+static void draw_hours(rgb_t *px, const wx_t *w, const char *clock, long at, long now) {
+    long first = at / 1440 * 1440 + w->first_hour * 60;
+    if (first < at - 60) first += 1440; /* fetched before midnight, for after it */
+    int gone = now < first ? 0 : (int)((now - first) / 60 < HOURS ? (now - first) / 60 : HOURS);
+    next_title(px, HOURS - gone, "Hour", clock);
+    for (int i = gone; i < HOURS; i++) {
         const hour_t *h = &w->hour[i];
         char s[24];
-        int y = 36 + i * 43, dim = h->rain < 20 ? 158 : 255;
+        int y = 36 + (i - gone) * 43, dim = h->rain < 20 ? 158 : 255;
         box(px, 8, y, W - 16, 40, 10, WHITE, WHITE, 26);
         clock_text((w->first_hour + i) % 24 * 60, s, sizeof(s), false);
         text(px, &F16, 17, y + 26, s, WHITE, 255, 0);
@@ -386,18 +462,21 @@ static void draw_hours(rgb_t *px, const wx_t *w, const char *clock) {
     }
 }
 
-static void draw_days(rgb_t *px, const wx_t *w, const char *clock, long days) {
+/* days: the day the weather was fetched, since 1970; today: now */
+static void draw_days(rgb_t *px, const wx_t *w, const char *clock, long days, long today) {
     static const char *const names[7] = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
-    int min = w->day[0].low, max = w->day[0].high;
-    top(px, "Next 5 Days", clock);
-    for (int i = 1; i < DAYS; i++) {
+    int gone = (int)(today - days < DAYS ? today - days : DAYS);
+    next_title(px, DAYS - gone, "Day", clock);
+    if (gone == DAYS) return;
+    int min = w->day[gone].low, max = w->day[gone].high;
+    for (int i = gone + 1; i < DAYS; i++) {
         if (w->day[i].low < min) min = w->day[i].low;
         if (w->day[i].high > max) max = w->day[i].high;
     }
-    for (int i = 0; i < DAYS; i++) {
+    for (int i = gone; i < DAYS; i++) {
         const day_t *d = &w->day[i];
         char s[24];
-        int y = 36 + i * 52, dim = d->rain < 20 ? 158 : 255;
+        int y = 36 + (i - gone) * 52, dim = d->rain < 20 ? 158 : 255;
         box(px, 8, y, W - 16, 49, 10, WHITE, WHITE, 26);
         text(px, &F17B, 17, y + 21, names[(days + 4 + 1 + i) % 7], WHITE, 255, 0); /* 1970-01-01 was a Thursday */
         icon(px, IC_DROP_11, 17, y + 28, dim);
@@ -446,8 +525,8 @@ static void draw_pages(void) {
     for (int i = 0; i < PAGES; i++) {
         sky(px, s);
         if (i == 0) draw_now(px, &s_wx, clock, now - s_wx.offset - s_wx.at_min);
-        else if (i == 1) draw_hours(px, &s_wx, clock);
-        else draw_days(px, &s_wx, clock, (s_wx.at_min + s_wx.offset) / 1440);
+        else if (i == 1) draw_hours(px, &s_wx, clock, s_wx.at_min + s_wx.offset, now);
+        else draw_days(px, &s_wx, clock, (s_wx.at_min + s_wx.offset) / 1440, now / 1440);
         page_dots(px, i);
         to_screen(s_page[i], px);
     }
@@ -480,26 +559,41 @@ static int swiped(const hng_event_t *ev, int page) {
     return abs(dx) < SWIPE || abs(dx) * 2 < abs(dy) * 3 ? 0 : dx < 0 ? 1 : -1;
 }
 
+/* first, twice that and so on, up to max */
+static int longer(int times, int first, int max) {
+    while (times-- > 0 && first < max) first *= 2;
+    return first < max ? first : max;
+}
+
 int main(int argc, char **argv) {
     if (hng_check(argc, argv)) return 0;
     static hng_app_t app;
     if (hng_open(&app) != 0 || !app.canvas) return 1;
     bool is_page = hng_is_page(&app); /* one of the remote's main pages: past the first or last page it goes on to them */
     int leave = HNG_EXIT_BACK;
-    kept(&s_wx);
-    char device[64] = "";
+    char last_id[64] = "";
+    kept(&s_wx, last_id);
     enum { LIST, FOLLOW, REFRESH, WAIT } step = LIST; /* WAIT: for the event */
-    int page = 0, pos = 0, asked = 0, tries = 0;
+    int page = 0, pos = 0, asked = 0, tries = 0, none = 0, refused = 0; /* the last two: times in a row */
     uint64_t next_ask = 0, asked_at = 0, shown_at = 0;
     long shown_min = -1;
     bool redraw = true, dirty = true, held = false, came = false; /* came: the weather, since the last refresh was asked */
     for (;;) {
         uint64_t now = hng_now_ms();
-        if (step == WAIT && now - asked_at > EVENT_MS && ++tries < TRIES) {
+        if (step == WAIT && now - asked_at > EVENT_MS) {
             step = REFRESH;
             next_ask = now;
+            if (++tries >= TRIES) {
+                tries = 0;
+                if (!next_device()) { /* the Hub tells of changes only: still no weather is no event */
+                    step = FOLLOW;
+                    next_ask = now + longer(none++, NONE_MS, ROUND_MS);
+                    note("No Weather Yet", "The Hub is fetching it");
+                    redraw = true;
+                }
+            }
         }
-        if ((asked && now - asked_at > ANSWER_MS) || (step == WAIT && now - asked_at > EVENT_MS)) {
+        if (asked && now - asked_at > ANSWER_MS) {
             tries = 0;
             asked = 0;
             step = LIST;
@@ -509,7 +603,7 @@ int main(int argc, char **argv) {
         }
         if (!asked && step != WAIT && now >= next_ask) {
             char args[128];
-            snprintf(args, sizeof(args), "{\"deviceId\":\"%s\",\"command\":\"Refresh\"}", device);
+            snprintf(args, sizeof(args), "{\"deviceId\":\"%s\",\"command\":\"Refresh\"}", device());
             asked = step == LIST     ? hng_hub_call(&app, "devices.list", NULL)
                     : step == FOLLOW ? hng_hub_call(&app, "events.subscribe", "{\"events\":[\"device_state\"]}")
                                      : hng_hub_call(&app, "devices.command", args);
@@ -550,7 +644,7 @@ int main(int argc, char **argv) {
         int r = hng_poll(&app, &ev, pos != target ? 15 : dirty ? 20 : 500);
         if (r < 0 || ev.type == HNG_EV_STOP) break;
         if (ev.type == HNG_EV_RESUME) {
-            asked = tries = 0;
+            asked = tries = none = refused = 0;
             next_ask = 0;
             step = LIST;
             redraw = true;
@@ -568,17 +662,18 @@ int main(int argc, char **argv) {
             by = swiped(&ev, page);
             held = false;
         } else if (ev.type == HNG_EV_HUB && strstr(ev.json, "\"event\":\"device_state\"")) {
-            int got = device[0] ? from_event(ev.json, device, &s_wx) : -1;
+            int got = from_event(ev.json, &s_wx);
             if (got < 0) continue;
             if (!got) note("No Weather Yet", "The Hub is fetching it");
             came = got;
             if (got) {
-                tries = 0;
+                tries = none = refused = 0;
                 keep(&s_wx);
             }
             if (step == WAIT) {
-                step = got ? FOLLOW : LIST;
-                next_ask = hng_now_ms() + (got ? ROUND_MS : RETRY_MS);
+                bool other = !got && next_device();
+                step = other ? REFRESH : FOLLOW;
+                next_ask = hng_now_ms() + (got ? ROUND_MS : other ? 0 : longer(none++, NONE_MS, ROUND_MS));
             }
             redraw = true;
         } else if (ev.type == HNG_EV_HUB && asked && hng_json_num(ev.json, "id", -1) == asked) {
@@ -591,10 +686,22 @@ int main(int argc, char **argv) {
                 fflush(stdout);
                 snprintf(err, sizeof(err), "The Hub refused (%ld)", code);
                 note("No Weather Yet", code == 403 ? "Accept this app's permission" : err);
-                step = LIST;
-            } else if (step == LIST && !find_device(ev.json, device, sizeof(device))) {
-                device[0] = '\0';
+                next_ask = 0;
+                if (step == LIST && code == 413) { /* too many devices for one answer: the weather's next event tells which it is */
+                    note("Too Many Devices", "The weather can take 15 minutes");
+                    s_ids_n = 0;
+                    s_any = true;
+                    if (!s_known[0]) strcpy(s_known, last_id);
+                    step = FOLLOW;
+                } else if (step != REFRESH || code == 403 || !next_device()) {
+                    step = LIST;
+                    next_ask = hng_now_ms() + longer(refused++, RETRY_MS, REFUSED_MAX_MS);
+                }
+            } else if (step == LIST && (find_devices(ev.json), !s_ids_n)) {
                 note("No Weather Yet", "Add Weather to the Hub first");
+                next_ask = hng_now_ms() + longer(refused++, RETRY_MS, REFUSED_MAX_MS);
+            } else if (step == FOLLOW && !device()[0]) {
+                next_ask = hng_now_ms() + ROUND_MS;
             } else if (step == REFRESH && came) { /* the event overtook this answer */
                 step = FOLLOW;
                 next_ask = hng_now_ms() + ROUND_MS;
