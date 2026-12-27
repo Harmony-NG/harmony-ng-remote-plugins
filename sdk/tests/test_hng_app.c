@@ -71,7 +71,11 @@ int main(void) {
     uint8_t touch[6] = { HNG_UI_TOUCH, HNG_TOUCH_DOWN, 0x2C, 0x01, 200, 0 };
     ui_send(touch, sizeof(touch));
     CHECK(hng_poll(&a, &ev, 500) == 1 && ev.type == HNG_EV_TOUCH && ev.action == HNG_TOUCH_DOWN && ev.x == 300 &&
-              ev.y == 200, "a touch: action and position");
+              ev.y == 200 && ev.x0 == -1 && ev.y0 == -1, "a touch: action and position");
+    uint8_t lift[10] = { HNG_UI_TOUCH, HNG_TOUCH_UP, 10, 0, 20, 0, 0xE6, 0, 0x2D, 0x01 };
+    ui_send(lift, sizeof(lift));
+    CHECK(hng_poll(&a, &ev, 500) == 1 && ev.type == HNG_EV_TOUCH && ev.action == HNG_TOUCH_UP && ev.x == 10 &&
+              ev.y == 20 && ev.x0 == 230 && ev.y0 == 301, "a lift also tells where the finger went down");
     uint8_t shortkey[3] = { HNG_UI_KEY, HNG_KEY_PRESS, 103 };
     ui_send(shortkey, sizeof(shortkey));
     CHECK(hng_poll(&a, &ev, 100) == 0, "a cut message is no event");

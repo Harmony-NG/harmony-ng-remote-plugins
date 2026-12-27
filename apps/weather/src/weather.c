@@ -25,6 +25,8 @@
 #define EVENT_MS 3000 /* the Hub keeps only the latest event for an app: another device's may replace ours */
 #define FRAME_MS 700
 #define TRIES 3
+#define SWIPE 24 /* px */
+#define KEEP_MIN 180 /* weather kept from the last time shows until then */
 #define OLD_MIN 90 /* older than this: the page says so */
 
 typedef struct { int code, night, temp, rain; } hour_t;
@@ -72,6 +74,32 @@ static bool wx_parse(const char *json, wx_t *out) {
         snprintf(w.text, sizeof(w.text), "%.39s", strchr(title, ' ') + 1);
     if (!hng_json_str(json, "app", w.place, sizeof(w.place)) || !w.place[0]) strcpy(w.place, "Weather");
     w.ok = true;
+    *out = w;
+    return true;
+}
+
+/* The last weather stays in the app's own folder: the next start shows it at once, before the Hub answers */
+#define KEEP_FILE "weather"
+static const char KEEP_MARK[8] = "wx-1.1";
+
+static void keep(const wx_t *w) {
+    static long at_min;
+    if (w->at_min == at_min) return;
+    FILE *f = fopen(KEEP_FILE, "wb");
+    if (!f) return;
+    bool ok = fwrite(KEEP_MARK, sizeof(KEEP_MARK), 1, f) == 1 && fwrite(w, sizeof(*w), 1, f) == 1;
+    if (fclose(f) == 0 && ok) at_min = w->at_min;
+}
+
+static bool kept(wx_t *out) {
+    char mark[sizeof(KEEP_MARK)];
+    wx_t w;
+    FILE *f = fopen(KEEP_FILE, "rb");
+    if (!f) return false;
+    bool ok = fread(mark, sizeof(mark), 1, f) == 1 && memcmp(mark, KEEP_MARK, sizeof(mark)) == 0 && fread(&w, sizeof(w), 1, f) == 1;
+    fclose(f);
+    long age = ok ? (long)(time(NULL) / 60) - w.at_min : -1;
+    if (age < 0 || age > KEEP_MIN) return false;
     *out = w;
     return true;
 }
@@ -441,16 +469,30 @@ static void note(const char *a, const char *b) {
     snprintf(s_note[1], sizeof(s_note[1]), "%s", b);
 }
 
+/* Which way a finger went: 1 on, -1 back, 0 neither (a tap, up or down) */
+static int swiped(const hng_event_t *ev, int page) {
+    if (ev->x0 < 0) {
+        /* Older remote software tells only where the finger left the screen. The first page has one way to go,
+         * and so has the last; between them a finger that leaves on the left was swiping to the next one */
+        return !s_wx.ok ? 0 : page == 0 ? 1 : page == PAGES - 1 || ev->x >= W / 2 ? -1 : 1;
+    }
+    int dx = ev->x - ev->x0, dy = ev->y - ev->y0;
+    return abs(dx) < SWIPE || abs(dx) * 2 < abs(dy) * 3 ? 0 : dx < 0 ? 1 : -1;
+}
+
 int main(int argc, char **argv) {
     if (hng_check(argc, argv)) return 0;
     static hng_app_t app;
     if (hng_open(&app) != 0 || !app.canvas) return 1;
+    bool is_page = hng_is_page(&app); /* one of the remote's main pages: past the first or last page it goes on to them */
+    int leave = HNG_EXIT_BACK;
+    kept(&s_wx);
     char device[64] = "";
     enum { LIST, FOLLOW, REFRESH, WAIT } step = LIST; /* WAIT: for the event */
     int page = 0, pos = 0, asked = 0, tries = 0;
     uint64_t next_ask = 0, asked_at = 0, shown_at = 0;
     long shown_min = -1;
-    bool redraw = true, dirty = true, came = false; /* came: the weather, since the last refresh was asked */
+    bool redraw = true, dirty = true, held = false, came = false; /* came: the weather, since the last refresh was asked */
     for (;;) {
         uint64_t now = hng_now_ms();
         if (step == WAIT && now - asked_at > EVENT_MS && ++tries < TRIES) {
@@ -503,6 +545,7 @@ int main(int argc, char **argv) {
             shown_at = now;
             dirty = false;
         }
+        int by = 0;
         hng_event_t ev;
         int r = hng_poll(&app, &ev, pos != target ? 15 : dirty ? 20 : 500);
         if (r < 0 || ev.type == HNG_EV_STOP) break;
@@ -513,24 +556,26 @@ int main(int argc, char **argv) {
             redraw = true;
         } else if (ev.type == HNG_EV_KEY && ev.action == HNG_KEY_PRESS && ev.code == 412) {
             break; /* the Elite's Back button is KEY_PREVIOUS, for remote_ui a channel key: it leaves no app */
-        } else if (ev.type == HNG_EV_TOUCH && ev.action == HNG_TOUCH_UP && on_arrow(ev.x, ev.y)) {
+        } else if (ev.type == HNG_EV_TOUCH && ev.action == HNG_TOUCH_UP && on_arrow(ev.x, ev.y) &&
+                   (ev.x0 < 0 || on_arrow(ev.x0, ev.y0))) {
             break;
-        } else if (ev.type == HNG_EV_KEY && ev.action != HNG_KEY_RELEASE && s_wx.ok) {
-            if ((ev.code == 106 || ev.code == 403) && page < PAGES - 1) page++;
-            else if ((ev.code == 105 || ev.code == 402) && page > 0) page--;
-            else if ((ev.code == 28 || ev.code == 352) && ev.action == HNG_KEY_PRESS) page = (page + 1) % PAGES;
-        } else if (ev.type == HNG_EV_TOUCH && ev.action == HNG_TOUCH_UP && s_wx.ok) {
-            /* The remote tells only where the finger left the screen. The first page has one way to go, and
-             * so has the last; between them a finger that leaves on the left was swiping to the next one */
-            if (page == 0) page = 1;
-            else if (page == PAGES - 1) page--;
-            else page += ev.x < W / 2 ? 1 : -1;
+        } else if (ev.type == HNG_EV_KEY && ev.action != HNG_KEY_RELEASE) {
+            if (ev.code == 106 || ev.code == 403) by = 1;
+            else if (ev.code == 105 || ev.code == 402) by = -1;
+            else if ((ev.code == 28 || ev.code == 352) && ev.action == HNG_KEY_PRESS && s_wx.ok) page = (page + 1) % PAGES;
+            held = ev.action == HNG_KEY_REPEAT;
+        } else if (ev.type == HNG_EV_TOUCH && ev.action == HNG_TOUCH_UP) {
+            by = swiped(&ev, page);
+            held = false;
         } else if (ev.type == HNG_EV_HUB && strstr(ev.json, "\"event\":\"device_state\"")) {
             int got = device[0] ? from_event(ev.json, device, &s_wx) : -1;
             if (got < 0) continue;
             if (!got) note("No Weather Yet", "The Hub is fetching it");
             came = got;
-            if (got) tries = 0;
+            if (got) {
+                tries = 0;
+                keep(&s_wx);
+            }
             if (step == WAIT) {
                 step = got ? FOLLOW : LIST;
                 next_ask = hng_now_ms() + (got ? ROUND_MS : RETRY_MS);
@@ -561,7 +606,16 @@ int main(int argc, char **argv) {
             }
             redraw = true;
         }
+        if (by) {
+            int last = s_wx.ok ? PAGES - 1 : 0;
+            if (page + by >= 0 && page + by <= last) {
+                page += by;
+            } else if (is_page && !held) { /* a key held down stops at the end */
+                leave = by > 0 ? HNG_EXIT_NEXT : HNG_EXIT_BACK;
+                break;
+            }
+        }
     }
-    hng_close(&app);
+    hng_close_to(&app, leave);
     return 0;
 }

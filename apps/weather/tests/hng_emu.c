@@ -3,8 +3,8 @@
  * <out>/frame.ppm (and numbered with -a). Gateway requests are printed; "hub <json>" answers.
  *
  * This is harmony-ng's tools/remote_plugin_sdk/hng_emu.c, changed for the tests here: it draws the newest
- * frame now and then and gives back only that buffer, as remote_ui does; EMU_LOSE loses frames; "finger
- * down|move|up X Y"; stdin is not buffered.
+ * frame now and then and gives back only that buffer, as remote_ui does; EMU_LOSE loses frames; EMU_ENTRY and
+ * EMU_DATA are its HNG_ENTRY and HNG_DATA_DIR; "finger down|move|up X Y"; "swipe X0 Y0 X Y"; stdin is not buffered.
  *
  *   cc -O2 -I../../../sdk hng_emu.c -o hng_emu
  *   ./hng_emu [-a] [-o DIR] ../build/weather-host
@@ -94,19 +94,21 @@ int main(int argc, char **argv) {
     s_canvas = mmap(NULL, HNG_CANVAS_BYTES, PROT_READ | PROT_WRITE, MAP_SHARED, cfd, 0);
     if (s_canvas == MAP_FAILED) { perror("mmap"); return 1; }
     char data[] = "/tmp/hng_emu_data_XXXXXX";
-    if (!mkdtemp(data)) { perror("data"); return 1; }
+    const char *dir = getenv("EMU_DATA"), *entry = getenv("EMU_ENTRY");
+    if (!dir) dir = mkdtemp(data);
+    if (!dir) { perror("data"); return 1; }
     pid_t pid = fork();
     if (pid == 0) {
         dup2(sv[1], HNG_APP_FD);
         dup2(cfd, HNG_CANVAS_FD);
         for (int fd = 5; fd < 256; fd++) close(fd);
-        if (chdir(data) != 0) _exit(126);
+        if (chdir(dir) != 0) _exit(126);
         setenv("HNG_APP_FD", "3", 1);
         setenv("HNG_CANVAS_FD", "4", 1);
         setenv("HNG_APP_ID", "emu", 1);
-        setenv("HNG_DATA_DIR", data, 1);
+        setenv("HNG_DATA_DIR", dir, 1);
         setenv("HNG_LANG", "en", 1);
-        setenv("HNG_ENTRY", "apps", 1);
+        setenv("HNG_ENTRY", entry ? entry : "apps", 1);
         setenv("HNG_ARGS", "", 1);
         execv(argv[optind], &argv[optind]);
         _exit(127);
@@ -117,7 +119,7 @@ int main(int argc, char **argv) {
                          HNG_SCREEN_H & 0xFF, HNG_SCREEN_H >> 8, 1, 0 };
     send_msg(start, sizeof(start));
     setvbuf(stdin, NULL, _IONBF, 0); /* poll() does not see lines that stdio already took */
-    fprintf(stderr, "[emu] %s running (pid %d), data in %s, frames in %s\n", argv[optind], (int)pid, data, s_out);
+    fprintf(stderr, "[emu] %s running (pid %d), data in %s, frames in %s\n", argv[optind], (int)pid, dir, s_out);
     struct timespec last = { 0 };
     clock_gettime(CLOCK_MONOTONIC, &last);
     int paused = 0;
@@ -156,7 +158,7 @@ int main(int argc, char **argv) {
                     break;
                 case HNG_APP_HUB: printf("hub< %s\n", (char *)m + 1); fflush(stdout); break;
                 case HNG_APP_VIEW: printf("view< %s\n", (char *)m + 1); fflush(stdout); break;
-                case HNG_APP_EXIT: fprintf(stderr, "[emu] the app exits\n"); break;
+                case HNG_APP_EXIT: fprintf(stderr, "[emu] the app exits, to the %s page\n", n > 1 && m[1] == HNG_EXIT_NEXT ? "next" : "previous"); break;
                 default: break;
             }
         } else if (r > 0 && (p[0].revents & (POLLHUP | POLLERR))) {
@@ -195,6 +197,13 @@ int main(int argc, char **argv) {
                 if (sscanf(line + 7, "%7s %d %d", what, &x, &y) == 3) {
                     uint8_t t[6] = { HNG_UI_TOUCH, what[0] == 'd' ? HNG_TOUCH_DOWN : what[0] == 'm' ? HNG_TOUCH_MOVE : HNG_TOUCH_UP,
                                      (uint8_t)x, (uint8_t)(x >> 8), (uint8_t)y, (uint8_t)(y >> 8) };
+                    send_msg(t, sizeof(t));
+                }
+            } else if (strncmp(line, "swipe ", 6) == 0) { /* the lift, with where the finger went down */
+                int x0, y0, x, y;
+                if (sscanf(line + 6, "%d %d %d %d", &x0, &y0, &x, &y) == 4) {
+                    uint8_t t[10] = { HNG_UI_TOUCH, HNG_TOUCH_UP, (uint8_t)x, (uint8_t)(x >> 8), (uint8_t)y, (uint8_t)(y >> 8),
+                                      (uint8_t)x0, (uint8_t)(x0 >> 8), (uint8_t)y0, (uint8_t)(y0 >> 8) };
                     send_msg(t, sizeof(t));
                 }
             } else if (strncmp(line, "touch ", 6) == 0) {

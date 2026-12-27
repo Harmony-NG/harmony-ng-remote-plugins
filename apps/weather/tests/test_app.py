@@ -96,6 +96,55 @@ def leave(a, how):
     check(a, '%s leaves the app' % how, a.until(lambda: a.p.poll() is not None, 3))
 
 
+def fingers(a):
+    """Remote software that also tells where the finger went down"""
+    a.until(lambda: a.count('devices.command'))
+    a.do()
+    one = a.frame()
+    a.do('swipe 40 150 200 150')
+    check(a, 'to the right on the first page stays', a.frame() == one)
+    a.do('swipe 120 150 121 152', 'swipe 120 250 100 60', 'swipe 130 150 110 150')
+    check(a, 'a tap, a finger going up and a short slip turn no page', a.frame() == one)
+    a.do('swipe 200 18 20 18')
+    two = a.frame()
+    check(a, 'a swipe to the left that ends on the arrow turns the page', two != one)
+    a.do('swipe 100 150 10 150')
+    three = a.frame()
+    check(a, 'to the left goes on', three not in (one, two))
+    a.do('swipe 100 150 10 150')
+    check(a, 'to the left on the last page stays', a.frame() == three)
+    a.do('swipe 10 150 100 150')
+    check(a, 'to the right on the left half goes back', a.frame() == two)
+    a.do('swipe 10 150 100 150')
+    check(a, 'to the first page', a.frame() == one)
+
+
+def past(a, to, *lines):
+    """One of the remote's main pages: past its first or last page it hands over to them"""
+    a.until(lambda: a.count('devices.command'))
+    a.do()
+    a.do(*lines[:-1])
+    check(a, 'its own pages come first', a.p.poll() is None)
+    a.do(lines[-1], wait=0)
+    check(a, 'then it goes to the %s page' % to, a.until(lambda: a.p.poll() is not None, 3))
+    a.err.seek(0)
+    check(a, 'and says so', 'exits, to the %s page' % to in a.err.read())
+
+
+def kept(a, shows):
+    data = a.dir + '-data'
+    os.makedirs(data, exist_ok=True)
+    first = App(EMU, APP, a.dir + '-first', weather=CASES['day'], env={'EMU_DATA': data})
+    first.until(lambda: first.count('devices.command'))
+    first.do()
+    seen = first.frame()
+    first.end()
+    again = App(EMU, APP, a.dir + '-again', silent=True, env={'EMU_DATA': data, 'WX_NOW': str((now + (0 if shows else 4 * 60)) * 60)})
+    again.do()
+    check(a, 'the last weather shows before the Hub answers' if shows else 'weather from hours ago does not', (again.frame() == seen) == shows)
+    again.end()
+
+
 def channel(a):
     a.until(lambda: a.count('devices.command'))
     a.do()
@@ -228,7 +277,9 @@ def extremes(a, name):
 
 JOBS = [('pages', pages, {'weather': CASES['day']}), ('frames', frames, {'weather': CASES['day']}), ('dropped', dropped, {'weather': CASES['day'], 'env': {'EMU_LOSE': '1'}}), ('channel', channel, {'weather': CASES['day']}),
         ('leave-key', lambda a: leave(a, '412'), {'weather': CASES['day']}), ('leave-arrow', lambda a: leave(a, 'finger up 20 18'), {'weather': CASES['day']}),
-        ('leave-early', lambda a: leave(a, 'finger up 20 18'), {'deny': {'devices.list': (403, 'x')}}), ('news', news, {'weather': CASES['day']}), ('overtaken', overtaken, {'weather': CASES['day'], 'event_first': True}), ('lost', lost, {'weather': CASES['day'], 'lose': 2}), ('asleep', asleep, {'weather': CASES['day']}), ('refused', refused, {'deny': {'devices.list': (403, 'needs the permission')}}), ('silent', silent, {'silent': True}),
+        ('leave-early', lambda a: leave(a, 'finger up 20 18'), {'deny': {'devices.list': (403, 'x')}}), ('fingers', fingers, {'weather': CASES['day']}), ('leave-next', lambda a: past(a, 'next', 'right', 'swipe 200 150 90 150', 'swipe 200 150 90 150'), {'weather': CASES['day'], 'env': {'EMU_ENTRY': 'page'}}), ('leave-back', lambda a: past(a, 'previous', 'right', 'left', 'swipe 40 150 200 150'), {'weather': CASES['day'], 'env': {'EMU_ENTRY': 'page'}}),
+        ('leave-dpad', lambda a: past(a, 'next', 'right', 'right', 'right'), {'weather': CASES['day'], 'env': {'EMU_ENTRY': 'page'}}), ('leave-empty', lambda a: past(a, 'next', 'ok', 'right'), {'env': {'EMU_ENTRY': 'page'}}),
+        ('kept', lambda a: kept(a, True), {}), ('kept-old', lambda a: kept(a, False), {}), ('news', news, {'weather': CASES['day']}), ('overtaken', overtaken, {'weather': CASES['day'], 'event_first': True}), ('lost', lost, {'weather': CASES['day'], 'lose': 2}), ('asleep', asleep, {'weather': CASES['day']}), ('refused', refused, {'deny': {'devices.list': (403, 'needs the permission')}}), ('silent', silent, {'silent': True}),
         ('fetching', fetching, {}), ('renumbered', renumbered, {'weather': CASES['day']})] + \
        [('garbage%d' % k, lambda a, k=k: garbage(a, k), {'weather': CASES['day']}) for k in range(6)] + [('extreme-' + n, lambda a, n=n: extremes(a, n), {'weather': CASES[n]}) for n in CASES]
 
