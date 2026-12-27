@@ -23,9 +23,19 @@ the top are settings of that device.
 | OK | The next page, and from the last to the first |
 | Back, the arrow at the top left | Leaves the app |
 
-The remote tells an app only where a finger left the screen. So on the first page any swipe goes to
-the second, on the last page any swipe goes back, and on the middle page the half of the screen where
-the swipe ended decides.
+Older remote software tells an app only where a finger left the screen, not where it went down. There,
+on the first page any swipe goes to the second, on the last page any swipe goes back, and on the middle
+page the half of the screen where the swipe ended decides.
+
+The app keeps the last weather in its own folder. When that is less than 3 hours old, it shows at once
+the next time, and the new weather follows.
+
+## As a page of the remote
+
+With remote software that has [app pages](https://github.com/Harmony-NG/harmony-ng/pull/1252), the
+weather can be a page next to your activities: on the remote, Settings > Preferences > **Weather
+page**. Swiping past its last page goes on to the remote's next page, and swiping back from the first
+one goes to the activities. Left, Right and the channel keys do the same.
 
 ## Permissions
 
