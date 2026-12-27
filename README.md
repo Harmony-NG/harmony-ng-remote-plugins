@@ -18,6 +18,7 @@ These are not Hub plugins (those are in
 | `original-aurora`, `original-dusk`, `original-tide` | theme | Colour variants of Original, each with its own wallpaper |
 | `signature-glass` | theme | Translucent rows, telephone keypad and a Help shortcut in the footer |
 | `snake` | app | A game: the SDK's canvas example |
+| `blocks` | app | A falling-blocks puzzle game |
 | `bt-pair` | app | Bluetooth pairing through the Hub (`bt.pair`, `devices.read`): the SDK's view example |
 | `doom` | app | The Doom engine ([doomgeneric](https://github.com/ozkl/doomgeneric), GPL-2.0). No game data: copy your own IWAD over USB, see [apps/doom](apps/doom/README.md) |
 
