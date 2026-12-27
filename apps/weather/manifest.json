@@ -1,0 +1,20 @@
+{
+  "target": "remote",
+  "type": "app",
+  "api": 1,
+  "id": "weather",
+  "name": "Weather",
+  "version": "1.1.0",
+  "description": "The weather now, for the next 6 hours and the next 5 days. Needs the Weather plugin on the Hub.",
+  "author": "guyp2k",
+  "min_harmony_version": "4.1.0",
+  "platform": "v4-time64",
+  "libc": "static",
+  "entrypoint": "bin/weather",
+  "draw": "canvas",
+  "entries": ["apps", "activity"],
+  "page": true,
+  "keys": ["dpad", "ok", "channel", "touch"],
+  "memory_kb": 4096,
+  "permissions": ["devices.read", "events", "devices"]
+}
