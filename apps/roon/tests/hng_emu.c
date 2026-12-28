@@ -126,7 +126,7 @@ int main(int argc, char **argv) {
     int paused = 0;
     /* As remote_ui: it draws now and then, only the newest frame, and gives back only the buffer it drew */
     int ready = -1, sent = 0;
-    long drawn_ms = 0;
+    long drawn_ms = 0, turn_ms = 0;
     for (;;) {
         struct pollfd p[2] = { { s_fd, POLLIN, 0 }, { 0, POLLIN, 0 } };
         int r = poll(p, 2, ready >= 0 ? 10 : 500);
@@ -140,6 +140,9 @@ int main(int argc, char **argv) {
             ready = -1;
             drawn_ms = now_ms;
         }
+        /* A turn takes half a second at most: after a longer one the whole computer stood still, not the app */
+        if (turn_ms && now_ms - turn_ms > 2000) last = now;
+        turn_ms = now_ms;
         long silent = (now.tv_sec - last.tv_sec) * 1000 + (now.tv_nsec - last.tv_nsec) / 1000000;
         if (!paused && silent > HNG_HEARTBEAT_TIMEOUT_MS) {
             fprintf(stderr, "[emu] no message for %d s: remote_ui would stop the app\n", HNG_HEARTBEAT_TIMEOUT_MS / 1000);
