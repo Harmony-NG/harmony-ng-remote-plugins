@@ -848,7 +848,7 @@ static void refused(long code, const char *err) {
         s_rest_until = hng_now_ms() + 600; /* the Hub did not pass it on: it is asked again */
         return;
     }
-    if (!strstr(err, "takes no") && passing(code, err)) return;
+    if (!(code == 403 && strstr(err, "takes no")) && passing(code, err)) return;
     if (s_kind >= PICK) act_failed(err);
     else if (s_kind == PART) part_lost();
     else if (s_kind == PAGE) {

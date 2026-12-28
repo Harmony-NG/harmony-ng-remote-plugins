@@ -4,7 +4,7 @@
   "api": 1,
   "id": "roon",
   "name": "Roon",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "What Roon plays with its cover, its zones and its music lists. Needs the Roon plugin on the Hub.",
   "author": "guyp2k",
   "min_harmony_version": "4.1.3",
