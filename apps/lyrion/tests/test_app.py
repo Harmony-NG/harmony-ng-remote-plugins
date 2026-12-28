@@ -5,12 +5,13 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.abspath(sys.argv[1])
 SDK = os.environ.get('SDK', HERE + '/../../sdk')
+COMMON = HERE + '/../common'
 os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, HERE + '/tests')
 from fake_hub import ALBUMS, App, PARTS, PAUSED, PLAYING, STOPPED, VIOLET, house, near, player  # noqa: E402
 APP, EMU = OUT + '/lyrion', OUT + '/hng_emu'
-subprocess.run(['gcc', '-g', '-O1', '-Wall', '-Wextra', '-Werror', '-fsanitize=address,undefined', '-fno-sanitize-recover=undefined', '-I', SDK, HERE + '/src/lyrion.c', HERE + '/src/jpeg.c', '-o', APP, '-lm'], check=True)
-subprocess.run(['gcc', '-O1', '-I', SDK, HERE + '/tests/hng_emu.c', '-o', EMU], check=True)
+subprocess.run(['gcc', '-g', '-O1', '-Wall', '-Wextra', '-Werror', '-fsanitize=address,undefined', '-fno-sanitize-recover=undefined', '-I', SDK, '-I', COMMON, HERE + '/src/lyrion.c', COMMON + '/jpeg.c', '-o', APP, '-lm'], check=True)
+subprocess.run(['gcc', '-O1', '-I', SDK, COMMON + '/tests/hng_emu.c', '-o', EMU], check=True)
 results = []
 COVER, CLOCKLESS = (10, 38, 102, 130), (0, 36, 240, 268)
 NIGHT = (11, 9, 30)

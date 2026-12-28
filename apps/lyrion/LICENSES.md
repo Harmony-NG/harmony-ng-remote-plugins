@@ -4,9 +4,9 @@ The app's own code and icons are MIT.
 
 ## stb_image (public domain or MIT)
 
-`src/stb_image.h` reads the covers (JPEG). Copyright (c) 2017 Sean Barrett,
+`apps/common/stb_image.h` reads the covers (JPEG). Copyright (c) 2017 Sean Barrett,
 https://github.com/nothings/stb. Its text is at the end of that file.
-`src/jpeg_head.h` is the header that stb_image_write (same author and license) gives a JPEG.
+`apps/common/jpeg_head.h` is the header that stb_image_write (same author and license) gives a JPEG.
 
 ## Inter (SIL Open Font License 1.1)
 

@@ -6,11 +6,11 @@
 set -eu
 HERE="$(cd "$(dirname "$0")" && pwd)"
 cd "$HERE"
-INC="-I$HERE/../../sdk"
+INC="-I$HERE/../../sdk -I$HERE/../common"
 if [ "${1:-}" = "host" ]; then
     mkdir -p build
-    ${HOSTCC:-cc} -O2 -Wall -Wextra $INC src/lyrion.c src/jpeg.c -o build/lyrion-host -lm
-    ${HOSTCC:-cc} -O2 $INC tests/hng_emu.c -o build/hng_emu
+    ${HOSTCC:-cc} -O2 -Wall -Wextra $INC src/lyrion.c ../common/jpeg.c -o build/lyrion-host -lm
+    ${HOSTCC:-cc} -O2 $INC ../common/tests/hng_emu.c -o build/hng_emu
     exit 0
 fi
 if [ "${1:-}" = "host-test" ]; then
@@ -18,6 +18,6 @@ if [ "${1:-}" = "host-test" ]; then
 fi
 CC="${CC:-arm-buildroot-linux-uclibcgnueabi-gcc}"
 mkdir -p bin
-$CC -static -Os -Wall -Wextra -ffunction-sections -fdata-sections -Wl,--gc-sections $INC src/lyrion.c src/jpeg.c -o bin/lyrion -lm
+$CC -static -Os -Wall -Wextra -ffunction-sections -fdata-sections -Wl,--gc-sections $INC src/lyrion.c ../common/jpeg.c -o bin/lyrion -lm
 ${STRIP:-${CC%gcc}strip} bin/lyrion 2>/dev/null || true
 ls -l bin/lyrion

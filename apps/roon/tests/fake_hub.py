@@ -1,6 +1,6 @@
 """The app in the emulator, with a Hub whose Roon plugin answers as its app.h does. No Roon anywhere."""
 import base64, json, os, queue, subprocess, threading, time
-HERE = os.path.dirname(os.path.abspath(__file__))
+COVERS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../common/tests')
 PART, DATA, PAGE = 180, 440, 360
 GIVES_UP = 4  # s: the Hub's daemon waits this long for the radio to bring an answer to the remote
 HEAD = 607  # bytes of a JPEG's header, which the plugin leaves out
@@ -22,7 +22,7 @@ def house():
             zone('o4', 'Kitchen'), zone('o5', 'Patio')]
 
 
-PARTS = {k: -(-(os.path.getsize('%s/cover_%s.jpg' % (HERE, k)) - HEAD) // PART) for k in ('square', 'wide', 'busy')}
+PARTS = {k: -(-(os.path.getsize('%s/cover_%s.jpg' % (COVERS, k)) - HEAD) // PART) for k in ('square', 'wide', 'busy')}
 
 
 class App:
@@ -185,7 +185,7 @@ class App:
         if action == 'page':
             return self.page(p['at'], p['n'], False)
         if action == 'cover':
-            raw = open('%s/cover_%s.jpg' % (HERE, p['key'].rstrip('0')), 'rb').read() if p['key'].rstrip('0') in ('square', 'wide', 'busy') else b'\xff\xd8 broken'
+            raw = open('%s/cover_%s.jpg' % (COVERS, p['key'].rstrip('0')), 'rb').read() if p['key'].rstrip('0') in ('square', 'wide', 'busy') else b'\xff\xd8 broken'
             w, h = 92, 58 if p['key'].startswith('wide') else 92
             if raw[-2:] == b'\xff\xd9':
                 raw = raw[HEAD:]

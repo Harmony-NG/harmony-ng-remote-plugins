@@ -45,6 +45,7 @@ themes/<id>/manifest.json   "target": "remote", "type": "theme", id, name, versi
 themes/<id>/theme.json      the theme (palette, layout, fonts, wallpaper)
 apps/<id>/manifest.json     an app: build.sh builds its program into bin/ with sdk/
 apps/<id>/src/              the app's source (not packed)
+apps/common/                what the Roon and Lyrion apps share: the picture reader, and the emulator of their tests
 sdk/                        hng_app.h and remote_app_proto.h, the app SDK (one header), copied from
                             tools/remote_plugin_sdk/ and payload/source/remote/ of harmony-ng
 tests/                      checks of the packing script (python3 -m unittest discover -s tests)
