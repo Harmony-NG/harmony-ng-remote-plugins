@@ -157,10 +157,32 @@
       "size": 237118
     },
     {
+      "id": "lyrion",
+      "type": "app",
+      "name": "Lyrion",
+      "version": "0.1.0",
+      "description": "What a player of Lyrion Music Server plays with its cover, the players, the server's lists and the queue. Needs the Lyrion plugin on the Hub.",
+      "author": "guyp2k",
+      "api": 1,
+      "min_harmony_version": "4.1.3",
+      "platform": "v4-time64",
+      "libc": "static",
+      "permissions": [
+        "plugin.call"
+      ],
+      "plugins": [
+        "lyrion"
+      ],
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/lyrion-v0.1.0/lyrion-0.1.0.tar.gz",
+      "sha256": "9da555685d8db8475eda22bb8f4386f70db2941bbf60c3c2a1272dd41723aea0",
+      "size": 154173,
+      "preview": "https://raw.githubusercontent.com/Harmony-NG/harmony-ng-remote-plugins/main/apps/lyrion/preview.png"
+    },
+    {
       "id": "roon",
       "type": "app",
       "name": "Roon",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "What Roon plays with its cover, its zones and its music lists. Needs the Roon plugin on the Hub.",
       "author": "guyp2k",
       "api": 1,
@@ -173,9 +195,9 @@
       "plugins": [
         "roon"
       ],
-      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/roon-v0.2.0/roon-0.2.0.tar.gz",
-      "sha256": "a89259e5ade203b5fd653d84c121e56cb2fbfb46793687715895703a28d10edf",
-      "size": 161181,
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/roon-v0.2.1/roon-0.2.1.tar.gz",
+      "sha256": "de8098d9107c5a5ef8ea851638e3731aa0e968d4c09e1e18566a145e7da95730",
+      "size": 161176,
       "preview": "https://raw.githubusercontent.com/Harmony-NG/harmony-ng-remote-plugins/main/apps/roon/preview.png"
     },
     {
