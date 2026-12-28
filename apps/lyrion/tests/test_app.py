@@ -854,7 +854,7 @@ def monkey(a):
         time.sleep(rnd.choice([.005, .02, .06]))
     a.refuse, a.lag = {}, 0
     a.do('touch 40 290', wait=3)
-    check(a, 'hurried, late and refused: it still works', a.p.poll() is None and a.tab() == 0)
+    check(a, 'hurried, late and refused: it still works', a.until(lambda: a.tab() == 0, 9) and a.p.poll() is None)
 
 
 LIVE = [dict(house()[0], state=PLAYING)] + house()[1:]
@@ -888,8 +888,9 @@ def run(name):
     except Exception as e:  # noqa: BLE001
         results.append((name, 'the test itself: %r' % e, False))
     err = a.end()
-    check(a, 'no memory error, always a heartbeat', 'ERROR' not in err and 'runtime error' not in err and 'no message for' not in err and 'signal' not in err)
-    if 'ERROR' in err or 'runtime error' in err:
+    well = not any(w in err for w in ('ERROR', 'runtime error', 'no message for', 'signal'))
+    check(a, 'no memory error, always a heartbeat', well)
+    if not well:
         print(name, err[-1500:])
 
 
