@@ -813,7 +813,7 @@ def run(name):
 
 
 names = sys.argv[2:] or list(CASES)
-with ThreadPoolExecutor(int(os.environ.get('JOBS', '12'))) as ex:
+with ThreadPoolExecutor(int(os.environ.get('JOBS') or min(12, 2 * len(os.sched_getaffinity(0))))) as ex:
     list(ex.map(run, names))
 bad = [r for r in results if not r[2]]
 for n, what, ok in results:
