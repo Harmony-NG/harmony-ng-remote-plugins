@@ -39,10 +39,11 @@ static void send_msg(const uint8_t *m, size_t n) {
 }
 
 static void write_frame(int buf) {
-    char p[512];
+    char p[512], part[520];
     if (s_all) snprintf(p, sizeof(p), "%s/frame-%05d.ppm", s_out, s_frames);
     else snprintf(p, sizeof(p), "%s/frame.ppm", s_out);
-    FILE *f = fopen(p, "wb");
+    snprintf(part, sizeof(part), "%s.part", p); /* whole or not at all: the tests read it at any time */
+    FILE *f = fopen(part, "wb");
     if (!f) return;
     fprintf(f, "P6\n%d %d\n255\n", HNG_SCREEN_W, HNG_SCREEN_H);
     const uint16_t *px = s_canvas + (size_t)buf * HNG_SCREEN_W * HNG_SCREEN_H;
@@ -52,7 +53,7 @@ static void write_frame(int buf) {
                                  (unsigned char)((c & 31) << 3) };
         fwrite(rgb, 1, 3, f);
     }
-    fclose(f);
+    if (fclose(f) != 0 || rename(part, p) != 0) return;
     s_frames++;
 }
 

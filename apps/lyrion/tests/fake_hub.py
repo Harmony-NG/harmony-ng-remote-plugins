@@ -255,12 +255,8 @@ class App:
         time.sleep(.6)
 
     def frame(self):
-        for _ in range(20):
-            b = open(self.dir + '/frame.ppm', 'rb').read()
-            if len(b) == 15 + 240 * 320 * 3:
-                return b
-            time.sleep(.01)
-        raise OSError('no whole frame: %d' % len(b))
+        self.until(lambda: os.path.exists(self.dir + '/frame.ppm'), 10)
+        return open(self.dir + '/frame.ppm', 'rb').read()
 
     def px(self, x, y, f=None):
         return tuple((f or self.frame())[15 + (y * 240 + x) * 3:][:3])
