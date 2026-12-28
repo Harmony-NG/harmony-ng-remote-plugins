@@ -542,13 +542,14 @@ def reasons(a):
     a.until(lambda: len(a.of('now')) > 3, 9)
     a.do(wait=.3)
     seen.add(a.area(0, 100, 240, 280))
-    for r in ((404, 'no service'), (503, 'plugin not running'), (504, 'no answer'), (400, 'The Hub is not connected to Roon')):
+    for r in ((404, 'no service'), (503, 'plugin not running'), (504, 'no answer'), (400, 'The Hub is not connected to Roon'),
+              (403, 'the plugin roon takes no questions from apps')):
         a.refuse['now'] = r
         n = len(a.of('now'))
         a.until(lambda: len(a.of('now')) > n, 7)
         a.do(wait=.4)
         seen.add(a.area(0, 100, 240, 280))
-    check(a, 'five reasons, five texts', len(seen) == 7)
+    check(a, 'six reasons, six texts', len(seen) == 8)
     a.do('down', 'ok', 'touch 40 210', 'touch 100 50')
     check(a, 'nothing can be picked', not acts(a) and a.p.poll() is None)
     a.refuse = {}

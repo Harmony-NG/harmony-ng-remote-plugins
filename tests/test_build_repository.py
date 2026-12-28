@@ -89,6 +89,20 @@ class Repo(unittest.TestCase):
         with self.assertRaises(SystemExit):
             br.pack(folder)
 
+    def test_index_names_the_hub_plugins_an_app_asks(self) -> None:
+        folder = self.root / "apps" / "music"
+        (folder / "bin").mkdir(parents=True)
+        (folder / "bin" / "music").write_bytes(b"\x7fELF")
+        (folder / "manifest.json").write_text(json.dumps({
+            "target": "remote", "type": "app", "api": 1, "id": "music", "name": "M", "version": "1.0.0",
+            "entrypoint": "bin/music", "permissions": ["plugin.call"], "plugins": ["roon"]}))
+        dist = self.root / "dist"
+        dist.mkdir()
+        br.cmd_pack(dist)
+        br.cmd_index(dist, "https://example.invalid/releases/download/")
+        entry = json.loads((self.root / "repository.json").read_text())["plugins"][0]
+        self.assertEqual((entry["permissions"], entry["plugins"]), (["plugin.call"], ["roon"]))
+
     def test_index(self) -> None:
         folder = theme(self.root / "themes" / "neon", description="Bright")
         (folder / "preview.png").write_bytes(b"png")

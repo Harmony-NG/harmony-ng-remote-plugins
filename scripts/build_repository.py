@@ -118,7 +118,7 @@ def cmd_index(dist: pathlib.Path, base_url: str) -> None:
         data = path.read_bytes()
         e = {k: meta[k] for k in ("id", "type", "name", "version", "description", "author", "api",
                                   "theme_api", "min_harmony_version", "platform", "libc", "permissions",
-                                  "homepage") if k in meta}
+                                  "plugins", "homepage") if k in meta}
         e["url"] = f"{base_url.rstrip('/')}/{tag(meta)}/{path.name}"
         e["sha256"] = hashlib.sha256(data).hexdigest()
         e["size"] = len(data)

@@ -849,6 +849,7 @@ static void refused(long code, const char *err) {
         if (s_kind == LIST_ZONES) return;
         if (code == 403 && strstr(err, "install")) note("Not Known to the Hub", "Install this app through the Hub");
         else if (code == 503 && strstr(err, "busy")) note("No Answer Yet", "The Hub is busy with the remote");
+        else if (code == 403 && strstr(err, "takes no")) note("Plugin Too Old", "Update the Roon plugin on the Hub");
         else if (code == 403) note("Not Allowed Yet", "Accept this app's permission on the Hub");
         else if (code == 404) note("The Hub Is Too Old", "It cannot pass questions to a plugin yet");
         else if (code == 503) note("No Roon Plugin", "Install and start the Roon plugin on the Hub");
