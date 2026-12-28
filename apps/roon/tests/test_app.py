@@ -5,12 +5,13 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.abspath(sys.argv[1])
 SDK = os.environ.get('SDK', HERE + '/../../sdk')
+COMMON = HERE + '/../common'
 os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, HERE + '/tests')
 from fake_hub import ALBUMS, App, PARTS, PAUSED, PLAYING, STOPPED, VIOLET, house, near, zone  # noqa: E402
 APP, EMU = OUT + '/roon', OUT + '/hng_emu'
-subprocess.run(['gcc', '-g', '-O1', '-Wall', '-Wextra', '-Werror', '-fsanitize=address,undefined', '-fno-sanitize-recover=undefined', '-I', SDK, HERE + '/src/roon.c', HERE + '/src/jpeg.c', '-o', APP, '-lm'], check=True)
-subprocess.run(['gcc', '-O1', '-I', SDK, HERE + '/tests/hng_emu.c', '-o', EMU], check=True)
+subprocess.run(['gcc', '-g', '-O1', '-Wall', '-Wextra', '-Werror', '-fsanitize=address,undefined', '-fno-sanitize-recover=undefined', '-I', SDK, '-I', COMMON, HERE + '/src/roon.c', COMMON + '/jpeg.c', '-o', APP, '-lm'], check=True)
+subprocess.run(['gcc', '-O1', '-I', SDK, COMMON + '/tests/hng_emu.c', '-o', EMU], check=True)
 results = []
 COVER, CLOCKLESS = (10, 38, 102, 130), (0, 36, 240, 268)
 NIGHT = (11, 9, 30)
@@ -740,9 +741,11 @@ def clock_left(a):
 def clock_24(a):
     a.ready()
     b = App(EMU, APP, a.dir + '_en')
-    b.ready()
-    here, there = clock_left(a), clock_left(b)
-    b.end()
+    try:
+        b.ready()
+        here, there = clock_left(a), clock_left(b)
+    finally:
+        b.end()
     check(a, 'in another language 16:31 has no PM, and is shorter', here and there and here > there + 10)
     a.clock = 5 * 60
     a.change(title='After Midnight')
@@ -753,9 +756,11 @@ def clock_24(a):
 def clock_en(a):
     a.ready()
     b = App(EMU, APP, a.dir + '_de', env={'HNG_LANG': 'de'})
-    b.ready()
-    here, there = clock_left(a), clock_left(b)
-    b.end()
+    try:
+        b.ready()
+        here, there = clock_left(a), clock_left(b)
+    finally:
+        b.end()
     check(a, 'English of a country has the PM too', here and there and there > here + 10)
 
 
@@ -767,6 +772,16 @@ def too_old(a):
     a.until(lambda: len(a.of('now')) > n, 12)
     a.do(wait=.6)
     check(a, 'a plugin that takes no questions is told at its first refusal', len(a.of('now')) == n + 1 and a.area(0, 100, 240, 280) != ask and a.tab() is None)
+
+
+def busy_words(a):
+    a.until(lambda: a.of('now'))
+    a.do(wait=.6)
+    ask, n = a.area(0, 100, 240, 280), len(a.of('now'))
+    a.refuse, a.silent = {'now': (503, 'the Hub is busy and takes no more')}, set()
+    a.until(lambda: len(a.of('now')) > n, 12)
+    a.do(wait=.6)
+    check(a, 'a busy radio is waited out, whatever its words', a.area(0, 100, 240, 280) == ask)
 
 
 def monkey(a):
@@ -813,7 +828,7 @@ CASES = {
     'ends_next': (ends_next, {'env': {'EMU_ENTRY': 'page'}}), 'old_touch': (old_touch, {}), 'frames': (frames, {}), 'dropped': (dropped, {'env': {'EMU_LOSE': '1'}}),
     'sleeps': (sleeps, {}), 'sleeps_asking': (sleeps_asking, {}), 'sleeps_opening': (sleeps_opening, {}), 'open_lost': (open_lost, {}), 'open_lost_asleep': (open_lost_asleep, {}),
     'open_slow': (lambda a: open_too_late(a, 400, 'Roon is slow: try again'), {}), 'open_no_reply': (lambda a: open_too_late(a, 504, 'no reply from the plugin'), {}), 'open_busy': (open_busy, {}),
-    'clock_24': (clock_24, {'env': {'HNG_LANG': 'de'}}), 'clock_en': (clock_en, {'env': {'HNG_LANG': 'en_US'}}), 'too_old': (too_old, {'silent': {'now'}}), 'monkey': (monkey, {}),
+    'clock_24': (clock_24, {'env': {'HNG_LANG': 'de'}}), 'clock_en': (clock_en, {'env': {'HNG_LANG': 'en_US'}}), 'too_old': (too_old, {'silent': {'now'}}), 'busy_words': (busy_words, {'silent': {'now'}}), 'monkey': (monkey, {}),
 }
 
 
