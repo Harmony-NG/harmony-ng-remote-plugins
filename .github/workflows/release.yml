@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   pack:
-    runs-on: ${{ (github.actor == 'iranl' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == 'iranl'))) && 'self-hosted' || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name == 'pull_request' && github.actor == 'iranl' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == 'iranl') && 'self-hosted' || 'ubuntu-latest' }}
     env:
       TOOLCHAIN: armv5-eabi--uclibc--stable-2026.08-1
     steps:
@@ -66,7 +66,7 @@ jobs:
   publish:
     needs: pack
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ${{ (github.actor == 'iranl' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == 'iranl'))) && 'self-hosted' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
