@@ -103,6 +103,15 @@ class Repo(unittest.TestCase):
         entry = json.loads((self.root / "repository.json").read_text())["plugins"][0]
         self.assertEqual((entry["permissions"], entry["plugins"]), (["plugin.call"], ["roon"]))
 
+    def test_pack_subset(self) -> None:
+        theme(self.root / "themes" / "one")
+        theme(self.root / "themes" / "two")
+        dist = self.root / "dist"
+        br.cmd_pack(dist, {"one"})
+        self.assertEqual([p.name for p in sorted(dist.iterdir())], ["one-1.2.3.tar.gz"])
+        br.cmd_pack(dist, set())
+        self.assertEqual([p.name for p in sorted(dist.iterdir())], ["one-1.2.3.tar.gz"])
+
     def test_index(self) -> None:
         folder = theme(self.root / "themes" / "neon", description="Bright")
         (folder / "preview.png").write_bytes(b"png")

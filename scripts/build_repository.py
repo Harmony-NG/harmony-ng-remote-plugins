@@ -2,8 +2,10 @@
 """Packs the remote plugins of this repository and writes repository.json.
 
     python3 scripts/build_repository.py pack DIST          one <id>-<version>.tar.gz per plugin
+                                                           (PLUGINS="a b" limits it; "all"/unset: all)
     python3 scripts/build_repository.py index DIST URL     repository.json from the packages in
                                                            DIST, downloaded from URL/<tag>/<file>
+    python3 scripts/build_repository.py list               <id> <version> <tag> <file> per plugin
 
 A plugin is a folder with manifest.json under themes/ or apps/ ("target": "remote", see
 docs/REMOTE_PLUGINS.md in Harmony-NG/harmony-ng). The package is manifest.json first, then the
@@ -13,6 +15,7 @@ other files: plain files and folders only, no hidden names, at most 1 MB. Its re
 import hashlib
 import io
 import json
+import os
 import pathlib
 import re
 import sys
@@ -100,12 +103,19 @@ def tag(meta: dict) -> str:
     return f"{meta['id']}-v{meta['version']}"
 
 
-def cmd_pack(dist: pathlib.Path) -> None:
+def cmd_pack(dist: pathlib.Path, only: set[str] | None = None) -> None:
     dist.mkdir(parents=True, exist_ok=True)
     for folder, meta in plugins():
+        if only is not None and meta["id"] not in only:
+            continue
         out = dist / file_name(meta)
         out.write_bytes(pack(folder))
         print(f"{tag(meta)} {out.name}")
+
+
+def cmd_list() -> None:
+    for _, meta in plugins():
+        print(f"{meta['id']} {meta['version']} {tag(meta)} {file_name(meta)}")
 
 
 def cmd_index(dist: pathlib.Path, base_url: str) -> None:
@@ -134,8 +144,12 @@ def cmd_index(dist: pathlib.Path, base_url: str) -> None:
 
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "pack":
-        cmd_pack(pathlib.Path(sys.argv[2]))
+        sel = os.environ.get("PLUGINS")
+        only = None if sel is None or sel.strip() == "all" else set(sel.split())
+        cmd_pack(pathlib.Path(sys.argv[2]), only)
     elif len(sys.argv) == 4 and sys.argv[1] == "index":
         cmd_index(pathlib.Path(sys.argv[2]), sys.argv[3])
+    elif len(sys.argv) == 2 and sys.argv[1] == "list":
+        cmd_list()
     else:
         raise SystemExit(__doc__)

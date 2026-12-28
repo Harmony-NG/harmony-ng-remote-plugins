@@ -1,8 +1,10 @@
 name: Release remote plugins
 
-# Packs every plugin (themes/, apps/). On main, each plugin whose manifest version has no release
-# yet is published as the release <id>-v<version> with <id>-<version>.tar.gz; then repository.json
-# is rewritten from the published packages (URL, SHA-256, size), signed with OTA_SIGNING_KEY
+# Tests and packs the plugins that a change needs (job "changes"): the ones it touches, and all of
+# them when it touches sdk/, scripts/, tests/, or this file, or on workflow_dispatch. Only Markdown
+# or repository.json(.sig): nothing runs. On main, each plugin whose manifest version has no release
+# yet is published as <id>-v<version> with <id>-<version>.tar.gz; then repository.json is rewritten
+# from the published packages of every plugin (URL, SHA-256, size), signed with OTA_SIGNING_KEY
 # (repository.json.sig, which the Hub checks for the official catalog) and committed to main.
 # Bump "version" in a plugin's manifest.json to release a new version.
 on:
@@ -12,115 +14,197 @@ on:
   pull_request:
   workflow_dispatch:
 
+# A new push to a pull request cancels the run of its older head. On main one run goes at a time
+# and is never cancelled (its last job publishes releases); only the newest push waits behind it,
+# and job "changes" compares with the last commit whose run succeeded.
 concurrency:
-  group: release-remote-plugins
-  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # the last good run on main
+    outputs:
+      plugins: ${{ steps.changed.outputs.plugins }}
+      apps: ${{ steps.changed.outputs.apps }}
+      code: ${{ steps.changed.outputs.code }}
+      pack: ${{ steps.changed.outputs.pack }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Changed plugins
+        id: changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          python3 scripts/changed_plugins.py | tee -a "$GITHUB_OUTPUT"
+
   pack:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ (github.event_name == 'pull_request' && github.actor == 'iranl' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == 'iranl') && 'self-hosted' || 'ubuntu-latest' }}
+    timeout-minutes: 20
     env:
       TOOLCHAIN: armv5-eabi--uclibc--stable-2026.08-1
+      PLUGINS: ${{ needs.changes.outputs.plugins }}
+      APPS: ${{ needs.changes.outputs.apps }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Tests (the packing script, the SDK, the apps' host checks)
+      - name: Tests (the packing script, changed_plugins, the SDK, selected apps' host checks)
         run: |
+          set -euo pipefail
           python3 -m unittest discover -s tests -v
           cc -Wall -Wextra -Werror -O2 -Isdk -o /tmp/test_hng_app sdk/tests/test_hng_app.c && /tmp/test_hng_app
-          for t in apps/*/build.sh; do
+          if [ "$APPS" = "all" ]; then
+            targets=$(for t in apps/*/build.sh; do basename "$(dirname "$t")"; done)
+          else
+            targets="$APPS"
+          fi
+          for app in $targets; do
+            t="apps/$app/build.sh"
             if grep -q host-test "$t"; then echo "== $t host-test"; sh "$t" host-test; fi
           done
 
       # The remote root file system's toolchain (Harmony-NG/harmony-ng .github/workflows/ci.yml)
       - name: Cache the ARM toolchain
         id: toolchain
-        uses: actions/cache@v4
+        if: env.APPS != ''
+        uses: actions/cache@v5
         with:
           path: toolchain/${{ env.TOOLCHAIN }}
           key: bootlin-${{ env.TOOLCHAIN }}-2e78440c4b37
       - name: ARM toolchain
-        if: steps.toolchain.outputs.cache-hit != 'true'
+        if: env.APPS != '' && steps.toolchain.outputs.cache-hit != 'true'
         run: |
           mkdir -p toolchain
-          curl -fsSL -o "$RUNNER_TEMP/tc.tar.xz" "https://toolchains.bootlin.com/downloads/releases/toolchains/armv5-eabi/tarballs/$TOOLCHAIN.tar.xz"
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/tc.tar.xz" "https://toolchains.bootlin.com/downloads/releases/toolchains/armv5-eabi/tarballs/$TOOLCHAIN.tar.xz"
           echo "2e78440c4b37a9c84d6165f12fd2525e72bf88c32445e1c3400d1e01384c92ce  $RUNNER_TEMP/tc.tar.xz" | sha256sum -c -
           tar -xJf "$RUNNER_TEMP/tc.tar.xz" -C toolchain
 
       - name: Build the apps
+        if: env.APPS != ''
         run: |
+          set -euo pipefail
           export PATH="$PWD/toolchain/$TOOLCHAIN/bin:$PATH"
           export CC=arm-buildroot-linux-uclibcgnueabi-gcc
-          for b in apps/*/build.sh; do echo "== $b"; sh "$b"; done
+          if [ "$APPS" = "all" ]; then
+            targets=$(for b in apps/*/build.sh; do basename "$(dirname "$b")"; done)
+          else
+            targets="$APPS"
+          fi
+          for app in $targets; do
+            b="apps/$app/build.sh"
+            echo "== $b"
+            sh "$b"
+          done
 
       - name: Pack
+        if: needs.changes.outputs.pack == 'true'
         run: python3 scripts/build_repository.py pack dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
+        if: needs.changes.outputs.pack == 'true'
         with:
           name: remote-plugins
           path: dist
 
   publish:
-    needs: pack
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [changes, pack]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.changes.outputs.pack == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+
+      # Without it the signature on main would not match the new repository.json
+      - name: Is the signing key there?
+        env:
+          OTA_SIGNING_KEY: ${{ secrets.OTA_SIGNING_KEY }}
+        run: |
+          [ -n "$OTA_SIGNING_KEY" ] || { echo "::error::the secret OTA_SIGNING_KEY is missing"; exit 1; }
+
+      # Runs on main go one after the other, in the order of the pushes. Only one that somebody starts
+      # again can be older than what is published: it must not put older versions back into
+      # repository.json, or release older code. The run of the newer commit releases what is missing.
+      - name: Is this still the code of main?
+        id: current
+        run: |
+          differs=0
+          if [ "$GITHUB_RUN_ATTEMPT" != 1 ]; then
+            git fetch -q --depth=1 origin main
+            git diff --quiet HEAD FETCH_HEAD -- . ':!repository.json*' ':!*.md' || differs=$?
+          fi
+          case $differs in
+            0) echo "publish=true" >> "$GITHUB_OUTPUT" ;;
+            1) echo "::notice::main has newer code by now: the run of its newest commit releases it" ;;
+            *) exit "$differs" ;;
+          esac
+
+      - uses: actions/download-artifact@v8
+        if: steps.current.outputs.publish == 'true'
         with:
           name: remote-plugins
           path: dist
 
       - name: Create releases for new versions
+        if: steps.current.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p released
-          for f in dist/*.tar.gz; do
-            name=${f#dist/}; base=${name%.tar.gz}; id=${base%-*}; ver=${base##*-}
-            tag="$id-v$ver"
+          python3 scripts/build_repository.py list | while read -r id ver tag name; do
             if gh release view "$tag" >/dev/null 2>&1; then
               echo "$tag already released"
-            else
+            elif [ -f "dist/$name" ]; then
               printf '%s %s\n\nSHA-256 of %s: `%s`\n\nBuilt from %s.\n' "$id" "$ver" "$name" \
-                "$(sha256sum "$f" | cut -d' ' -f1)" "$GITHUB_SHA" > notes.md
-              gh release create "$tag" "$f" --target "$GITHUB_SHA" --title "$id $ver" --notes-file notes.md
+                "$(sha256sum "dist/$name" | cut -d' ' -f1)" "$GITHUB_SHA" > notes.md
+              gh release create "$tag" "dist/$name" --target "$GITHUB_SHA" --title "$id $ver" --notes-file notes.md
               echo "::notice::released $tag"
+            else
+              echo "::error::$tag is not released yet and this run did not build $name: run the workflow on main by hand (workflow_dispatch) to build all plugins"
+              exit 1
             fi
             # repository.json takes the SHA-256 of what is published, not of this build
             gh release download "$tag" --pattern "$name" --dir released --clobber
           done
 
       - name: Update repository.json
+        if: steps.current.outputs.publish == 'true'
         env:
           OTA_SIGNING_KEY: ${{ secrets.OTA_SIGNING_KEY }}
         run: |
           set -euo pipefail
           python3 scripts/build_repository.py index released \
             "https://github.com/$GITHUB_REPOSITORY/releases/download"
-          if [ -n "${OTA_SIGNING_KEY:-}" ]; then
-            curl -fsSL -o /tmp/ota_sign.c https://raw.githubusercontent.com/Harmony-NG/harmony-ng/main/tools/ota_sign.c
-            curl -fsSL -o /tmp/tweetnacl.c https://raw.githubusercontent.com/Harmony-NG/harmony-ng/main/payload/source/tweetnacl.c
-            curl -fsSL -o /tmp/tweetnacl.h https://raw.githubusercontent.com/Harmony-NG/harmony-ng/main/payload/source/tweetnacl.h
-            gcc -O2 -I/tmp -o /tmp/ota_sign /tmp/ota_sign.c /tmp/tweetnacl.c
-            /tmp/ota_sign sign repository.json > repository.json.sig
-          else
-            echo "::warning::OTA_SIGNING_KEY is not set: repository.json is not signed, and Hubs refuse the official catalog"
-          fi
+          for f in tools/ota_sign.c payload/source/tweetnacl.c payload/source/tweetnacl.h; do
+            curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/$(basename "$f")" \
+              "https://raw.githubusercontent.com/Harmony-NG/harmony-ng/main/$f"
+          done
+          gcc -O2 -I"$RUNNER_TEMP" -o "$RUNNER_TEMP/ota_sign" "$RUNNER_TEMP/ota_sign.c" "$RUNNER_TEMP/tweetnacl.c"
+          "$RUNNER_TEMP/ota_sign" sign repository.json > repository.json.sig
 
       - name: Commit repository.json
+        if: steps.current.outputs.publish == 'true'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add repository.json
-          [ -f repository.json.sig ] && git add repository.json.sig
+          git add repository.json repository.json.sig
           if git diff --cached --quiet; then echo "repository.json unchanged"; exit 0; fi
           git commit -m "chore: update repository.json"
           git push
