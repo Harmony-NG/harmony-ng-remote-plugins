@@ -16,5 +16,6 @@
   "page": true,
   "keys": ["dpad", "ok", "channel", "touch"],
   "memory_kb": 4096,
-  "permissions": ["plugin.call"]
+  "permissions": ["plugin.call"],
+  "plugins": ["lyrion"]
 }
