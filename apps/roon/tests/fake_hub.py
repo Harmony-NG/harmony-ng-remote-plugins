@@ -34,6 +34,8 @@ class App:
         self.clock = 16 * 3600 + 31 * 60
         self.refuse = {}         # action -> (code, error), for every such question
         self.silent = set()      # these actions get no answer
+        self.deaf = set()        # these are done, but the answer is lost
+        self.late = {}           # action -> (code, error): these are done, and answered so
         self.lag = 0
         self.h, self.level = None, []   # Roon's list that is open: its rows' names from the top
         self.after = 'none'      # what Roon says after an action: 'none', 'list' (one level up) or a message
@@ -214,7 +216,9 @@ class App:
             else:
                 self.tokens -= 1
                 r = self.answer(action, args['params'])
-                r = (400, r) if isinstance(r, str) else r
+                r = (400, r) if isinstance(r, str) else self.late.get(action, r)
+                if action in self.deaf:
+                    continue
             time.sleep(self.lag + (len(l) / self.rate if self.rate else 0))
             o = {'id': q['id'], 'ok': False, 'code': r[0], 'error': r[1]} if isinstance(r, tuple) else {'id': q['id'], 'ok': True, 'result': r}
             text = json.dumps(o, ensure_ascii=False, separators=(',', ':'))

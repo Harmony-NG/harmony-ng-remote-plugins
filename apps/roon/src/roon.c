@@ -274,6 +274,8 @@ static void back_arrow(rgb_t *px) {
         for (int x = 0; x < 3; x++) dot(px, 12 + abs(y) + x, 18 + y, WHITE, x == 1 ? 255 : 110);
 }
 
+static hng_app_t s_app;
+
 static bool on_arrow(int x, int y) { return x < 56 && y < 33; }
 
 static long clock_now(void) { return s_now.ok ? (s_now.clock + (long)((hng_now_ms() - s_now.when) / 1000)) % 86400 : -1; }
@@ -281,7 +283,8 @@ static long clock_now(void) { return s_now.ok ? (s_now.clock + (long)((hng_now_m
 static void top(rgb_t *px, const char *title) {
     char t[16] = "";
     long m = clock_now() / 60;
-    if (s_now.ok) snprintf(t, sizeof(t), "%ld:%02ld %s", m / 60 % 12 ? m / 60 % 12 : 12, m % 60, m < 720 ? "AM" : "PM");
+    if (s_now.ok && s_app.lang && strcmp(s_app.lang, "en") != 0) snprintf(t, sizeof(t), "%ld:%02ld", m / 60 % 24, m % 60);
+    else if (s_now.ok) snprintf(t, sizeof(t), "%ld:%02ld %s", m / 60 % 12 ? m / 60 % 12 : 12, m % 60, m < 720 ? "AM" : "PM");
     int w = text_w(&F15, t);
     back_arrow(px);
     text_cut(px, &F15, 29, 23, title, W - 12 - w - 10 - 29, WHITE, 255);
@@ -493,7 +496,6 @@ static void draw(uint16_t *out) {
 /* ---- the Hub ---- */
 
 enum { NONE, NOW, LIST_ZONES, PART, PAGE, PICK, MOVE, SET, OPEN };
-static hng_app_t s_app;
 static int s_asked, s_kind;       /* the question on its way: its id (0 none) and what it is */
 static uint64_t s_asked_at, s_now_due, s_zones_due, s_page_due, s_rest_until; /* s_rest_until: the Hub said slow down */
 static bool s_worked;             /* the Hub has answered a question in this run */
@@ -818,6 +820,14 @@ static void act_done(const char *json, const char *why) {
     s_do.kind = NONE;
 }
 
+/* The plugin refused it, or no answer came: it may be on another level of its list by now than the app is. So
+ * back to the menu, where every list begins anew. */
+static void act_failed(const char *why) {
+    bool open = s_do.kind == OPEN && !s_do.dropped;
+    act_done("", why);
+    if (open) list_leave();
+}
+
 /* The Hub refuses the app itself. While its radio is busy it cannot look the app up, and some versions then
  * say that it is not installed (403): that passes. false: it has stayed, so it is true. */
 static bool passing(long code, const char *err) {
@@ -839,7 +849,7 @@ static void refused(long code, const char *err) {
         return;
     }
     if (passing(code, err)) return;
-    if (s_kind >= PICK) act_done("", err);
+    if (s_kind >= PICK) act_failed(err);
     else if (s_kind == PART) part_lost();
     else if (s_kind == PAGE) {
         toast("%s", err);
@@ -890,7 +900,7 @@ static void answered(const char *json) {
 static void unanswered(void) {
     s_asked = 0;
     if (s_kind == PART) part_lost();
-    if (s_kind >= PICK) act_done("", "No answer from the Hub");
+    if (s_kind >= PICK) act_failed("No answer from the Hub");
     s_now_due = hng_now_ms() + (s_missed ? RETRY_MS : 0);
     if (++s_missed >= 2) note("No Answer Yet", "The Hub is out of reach");
 }
@@ -1064,7 +1074,7 @@ int main(int argc, char **argv) {
         int side = 0;
         if (ev.type == HNG_EV_RESUME) {
             /* an answer that came while the app stood still is lost: what the user did then is not asked again */
-            if (s_asked && s_kind >= PICK) s_do.kind = NONE;
+            if (s_asked && s_kind >= PICK) act_failed("No answer from the Hub");
             s_asked = s_missed = 0;
             s_now_due = s_zones_due = 0;
         } else if (ev.type == HNG_EV_HUB) {

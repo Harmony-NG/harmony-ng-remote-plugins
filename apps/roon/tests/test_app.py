@@ -648,6 +648,108 @@ def sleeps_asking(a):
     check(a, 'and the app takes the next one', acts(a)[-1] == ('set', {'shuffle': 1}))
 
 
+def albums_menu(a):
+    """To the menu of lists with Albums in the frame; what that looks like"""
+    a.ready()
+    a.do('touch 200 290', 'touch 100 90', '158')
+    return a.area(0, 36, 240, 240)
+
+
+def opens_again(a, menu):
+    check(a, 'the menu of lists is there again', a.until(lambda: a.area(0, 36, 240, 240) == menu, 3))
+    n = len(acts(a))
+    a.do('ok', wait=1)
+    check(a, 'and the list opens at the first try', len(acts(a)) == n + 1 and a.level == [] and a.area(0, 36, 240, 240) != menu and not a.toast())
+
+
+def sleeps_opening(a):
+    """The screen goes off while the first page of a list is on its way"""
+    menu = albums_menu(a)
+    a.lag = 1
+    a.do('ok', wait=.2)
+    a.do('pause', wait=1.5)
+    a.lag = 0
+    a.do('resume')
+    check(a, 'it says that no answer came', a.toast())
+    a.do(wait=3)
+    opens_again(a, menu)
+
+
+def went_on(a, lose):
+    """The plugin opened an album and is a level on, but the app did not hear of it"""
+    menu = albums_menu(a)
+    a.do('ok', wait=1)
+    n = len(a.of('page'))
+    lose()
+    check(a, 'the plugin is a level on', a.level == [ALBUMS[1][0]] and not a.played)
+    check(a, 'the app says why', a.toast())
+    a.do(wait=3)
+    check(a, 'no rows of the other level come into the old list', len(a.of('page')) == n)
+    opens_again(a, menu)
+
+
+def open_lost(a):
+    def lose():
+        a.deaf = {'open'}
+        n = len(a.of('open'))
+        a.do('touch 100 100')
+        a.until(a.toast, 12)
+        check(a, 'it is asked once', len(a.of('open')) == n + 1)
+        a.deaf = set()
+    went_on(a, lose)
+
+
+def open_lost_asleep(a):
+    def lose():
+        a.lag = 1
+        a.do('touch 100 100', wait=.2)
+        a.do('pause', wait=1.5)
+        a.lag = 0
+        a.do('resume')
+    went_on(a, lose)
+
+
+def open_too_late(a, code, why):
+    def lose():
+        a.late = {'open': (code, why)}
+        a.do('touch 100 100')
+        a.late = {}
+    went_on(a, lose)
+
+
+def open_busy(a):
+    """The Hub did not pass it on: the list stays where it is"""
+    menu = albums_menu(a)
+    a.do('ok', wait=1)
+    a.refuse['open'] = (503, 'the Hub is busy with the remote: try again')
+    a.do('touch 100 100')
+    check(a, 'it says so', a.toast())
+    del a.refuse['open']
+    a.do(wait=3)
+    check(a, 'the list is still there', a.area(0, 36, 240, 240) != menu)
+    a.do('touch 100 100', wait=1)
+    check(a, 'and the album opens now', a.level == [ALBUMS[1][0]] and a.sel(35) == 0)
+
+
+def clock_left(a):
+    """Where the clock begins, from the left"""
+    f, y0, y1 = a.frame(), 10, 26
+    return next((x for x in range(150, 236) if any(sum(a.px(x, y, f)) > 330 for y in range(y0, y1))), None)
+
+
+def clock_24(a):
+    a.ready()
+    b = App(EMU, APP, a.dir + '_en')
+    b.ready()
+    here, there = clock_left(a), clock_left(b)
+    b.end()
+    check(a, 'in another language 16:31 has no PM, and is shorter', here and there and here > there + 10)
+    a.clock = 5 * 60
+    a.change(title='After Midnight')
+    a.do(wait=3)
+    check(a, 'five past midnight is 0:05, shorter still', clock_left(a) > here)
+
+
 def monkey(a):
     a.ready()
     rnd = random.Random(5)
@@ -690,7 +792,9 @@ CASES = {
     'hub_gone': (hub_gone, {}), 'reasons': (reasons, {'refuse': {'now': (403, 'x')}}), 'back': (lambda a: leave(a, '158'), {}), 'elite_back': (lambda a: leave(a, '412'), {}),
     'arrow': (lambda a: leave(a, 'touch 20 18'), {}), 'ends': (lambda a: ends(a, False), {}), 'ends_page': (lambda a: ends(a, True), {'env': {'EMU_ENTRY': 'page'}}),
     'ends_next': (ends_next, {'env': {'EMU_ENTRY': 'page'}}), 'old_touch': (old_touch, {}), 'frames': (frames, {}), 'dropped': (dropped, {'env': {'EMU_LOSE': '1'}}),
-    'sleeps': (sleeps, {}), 'sleeps_asking': (sleeps_asking, {}), 'monkey': (monkey, {}),
+    'sleeps': (sleeps, {}), 'sleeps_asking': (sleeps_asking, {}), 'sleeps_opening': (sleeps_opening, {}), 'open_lost': (open_lost, {}), 'open_lost_asleep': (open_lost_asleep, {}),
+    'open_slow': (lambda a: open_too_late(a, 400, 'Roon is slow: try again'), {}), 'open_no_reply': (lambda a: open_too_late(a, 504, 'no reply from the plugin'), {}), 'open_busy': (open_busy, {}),
+    'clock_24': (clock_24, {'env': {'HNG_LANG': 'de'}}), 'monkey': (monkey, {}),
 }
 
 

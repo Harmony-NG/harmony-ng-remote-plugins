@@ -7,7 +7,7 @@
   "version": "0.2.0",
   "description": "What Roon plays with its cover, its zones and its music lists. Needs the Roon plugin on the Hub.",
   "author": "guyp2k",
-  "min_harmony_version": "4.1.0",
+  "min_harmony_version": "4.1.3",
   "platform": "v4-time64",
   "libc": "static",
   "entrypoint": "bin/roon",
