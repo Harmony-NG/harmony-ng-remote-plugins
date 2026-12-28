@@ -107,7 +107,7 @@ int main(int argc, char **argv) {
         setenv("HNG_CANVAS_FD", "4", 1);
         setenv("HNG_APP_ID", "emu", 1);
         setenv("HNG_DATA_DIR", dir, 1);
-        setenv("HNG_LANG", "en", 1);
+        setenv("HNG_LANG", "en", 0);
         setenv("HNG_ENTRY", entry ? entry : "apps", 1);
         setenv("HNG_ARGS", "", 1);
         execv(argv[optind], &argv[optind]);

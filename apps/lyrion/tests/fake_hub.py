@@ -34,6 +34,9 @@ class App:
         self.clock = 16 * 3600 + 31 * 60
         self.refuse = {}         # action -> (code, error), for every such question
         self.silent = set()      # these actions get no answer
+        self.gone = 0            # tracks taken from the start of the queue
+        self.deaf = set()        # these are done, but the answer is lost
+        self.late = {}           # action -> (code, error): these are done, and answered so
         self.lag = 0
         self.h, self.level = None, []   # the list that is open: its rows' names from the top
         self.env = {}
@@ -107,7 +110,7 @@ class App:
         if self.acting():
             return ACTIONS + ([('Tracks', '', 'l')] if self.h in ('albums', 'playlists') and len(self.level) == 1 else [])
         if self.h == 'queue':
-            return [('Song %02d' % i, 'Artist %d' % i, 'a') for i in range(1, self.z()['tracks'] + 1)]
+            return [('Song %02d' % i, 'Artist %d' % i, 'a') for i in range(1 + self.gone, self.z()['tracks'] + 1)]
         if self.level and self.level[-1] == 'Tracks':
             return [('%d. Track' % i, 'x', 'm') for i in range(1, 9)]
         if self.h == 'favorites':
@@ -168,6 +171,8 @@ class App:
                 if self.lists_of != (p['h'], self.pick):
                     return 'Open the list again'
                 lvl, i = map(int, p['key'].split(':'))
+                if self.h == 'queue' and (i >= len(self.rows()) or p['t'] != self.rows()[i][0]):
+                    return 'The queue has changed'
                 if lvl != len(self.level) or i >= len(self.rows()) or p['t'] != self.rows()[i][0]:
                     return 'no such row'
                 t, _, kind = self.rows()[i]
@@ -214,7 +219,9 @@ class App:
             else:
                 self.tokens -= 1
                 r = self.answer(action, args['params'])
-                r = (400, r) if isinstance(r, str) else r
+                r = (400, r) if isinstance(r, str) else self.late.get(action, r)
+                if action in self.deaf:
+                    continue
             time.sleep(self.lag + (len(l) / self.rate if self.rate else 0))
             o = {'id': q['id'], 'ok': False, 'code': r[0], 'error': r[1]} if isinstance(r, tuple) else {'id': q['id'], 'ok': True, 'result': r}
             text = json.dumps(o, ensure_ascii=False, separators=(',', ':'))
