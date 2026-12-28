@@ -1,0 +1,20 @@
+{
+  "target": "remote",
+  "type": "app",
+  "api": 1,
+  "id": "roon",
+  "name": "Roon",
+  "version": "0.2.0",
+  "description": "What Roon plays with its cover, its zones and its music lists. Needs the Roon plugin on the Hub.",
+  "author": "guyp2k",
+  "min_harmony_version": "4.1.0",
+  "platform": "v4-time64",
+  "libc": "static",
+  "entrypoint": "bin/roon",
+  "draw": "canvas",
+  "entries": ["apps", "activity"],
+  "page": true,
+  "keys": ["dpad", "ok", "channel", "touch"],
+  "memory_kb": 4096,
+  "permissions": ["plugin.call"]
+}
