@@ -283,7 +283,7 @@ static long clock_now(void) { return s_now.ok ? (s_now.clock + (long)((hng_now_m
 static void top(rgb_t *px, const char *title) {
     char t[16] = "";
     long m = clock_now() / 60;
-    if (s_now.ok && s_app.lang && strcmp(s_app.lang, "en") != 0) snprintf(t, sizeof(t), "%ld:%02ld", m / 60 % 24, m % 60);
+    if (s_now.ok && s_app.lang && strncmp(s_app.lang, "en", 2) != 0) snprintf(t, sizeof(t), "%ld:%02ld", m / 60 % 24, m % 60);
     else if (s_now.ok) snprintf(t, sizeof(t), "%ld:%02ld %s", m / 60 % 12 ? m / 60 % 12 : 12, m % 60, m < 720 ? "AM" : "PM");
     int w = text_w(&F15, t);
     back_arrow(px);
@@ -863,7 +863,7 @@ static void refused(long code, const char *err) {
         s_rest_until = hng_now_ms() + 600; /* the Hub did not pass it on: it is asked again */
         return;
     }
-    if (passing(code, err)) return;
+    if (!strstr(err, "takes no") && passing(code, err)) return;
     if (s_kind >= PICK) act_failed(err);
     else if (s_kind == PART) part_lost();
     else if (s_kind == PAGE) {
