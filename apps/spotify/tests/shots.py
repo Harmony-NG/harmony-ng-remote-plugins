@@ -29,7 +29,7 @@ CASES = {  # name -> (steps with a picture after each, what the Hub is like)
     'nospeaker': ([''], {'players': [], 'pick': ''}),
     'long': (['', 'right', 'chdown'], {'players': long_names()}),
     'denied': ([''], {'refuse': {'now': (403, 'x')}}),
-    **{'why%d' % i: ([''], {'refuse': {'now': (400, x)}}) for i, x in enumerate(("Spotify's daily limit is used up. Next try at 11:04 AM", 'Spotify asks for a break. Next try at 11:04 AM', "Sign in to Spotify first: Connect, in the device's settings",
+    **{'why%d' % i: ([''], {'refuse': {'now': (400, x)}}) for i, x in enumerate(("Spotify's limit is used up. Next try at 11:04 AM", 'Spotify asks for a break. Next try at 11:04 AM', "Sign in to Spotify first: Connect, in the device's settings",
         "Sign in to Spotify again: Connect, in the device's settings", 'The Hub has asked Spotify enough for today', 'The Hub cannot reach api.spotify.com', 'Asking Spotify'))},
 }
 

@@ -861,7 +861,7 @@ static void no_answer_yet(const char *err) {
         note("Asking Spotify", "");
         s_now_due = hng_now_ms() + ASKING_MS;
     } else if (when) {
-        snprintf(t, sizeof(t), "%s%s. Music that plays goes on.", strstr(err, "daily limit") ? "Its daily limit is used up. " : "", when);
+        snprintf(t, sizeof(t), "%s%s. Music that plays goes on.", strstr(err, "limit is used up") ? "Its limit is used up. " : "", when);
         note("Spotify Says Wait", t);
     } else if (strstr(err, "Sign in to Spotify again")) {
         note("Sign In to Spotify Again", "Spotify ends a sign-in after 6 months. Open the Hub's web page, then Devices, to renew it.");

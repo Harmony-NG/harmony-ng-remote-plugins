@@ -584,7 +584,7 @@ def reasons(a):
     a.until(lambda: len(a.of('now')) > 3, 9)
     a.do(wait=.3)
     seen.add(a.area(0, 100, 240, 280))
-    for r in ((404, 'no service'), (503, 'plugin not running'), (504, 'no answer'), (400, 'The Hub cannot reach api.spotify.com'), (400, "Spotify's daily limit is used up. Next try at 11:04 AM"), (400, 'Spotify asks for a break. Next try at 11:04 AM'),
+    for r in ((404, 'no service'), (503, 'plugin not running'), (504, 'no answer'), (400, 'The Hub cannot reach api.spotify.com'), (400, "Spotify's limit is used up. Next try at 11:04 AM"), (400, 'Spotify asks for a break. Next try at 11:04 AM'),
               (400, 'Sign in to Spotify first: Connect, in the device\'s settings'), (400, 'Sign in to Spotify again: Connect, in the device\'s settings'), (400, 'The Hub has asked Spotify enough for today'),
               (403, 'the plugin spotify takes no questions from apps')):
         a.refuse['now'] = r
