@@ -160,11 +160,11 @@
       "id": "lyrion",
       "type": "app",
       "name": "Lyrion",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "What a player of Lyrion Music Server plays with its cover, the players, the server's lists and the queue. Needs the Lyrion plugin on the Hub.",
       "author": "guyp2k",
       "api": 1,
-      "min_harmony_version": "4.1.3",
+      "min_harmony_version": "4.2.0",
       "platform": "v4-time64",
       "libc": "static",
       "permissions": [
@@ -173,8 +173,8 @@
       "plugins": [
         "lyrion"
       ],
-      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/lyrion-v0.1.0/lyrion-0.1.0.tar.gz",
-      "sha256": "9da555685d8db8475eda22bb8f4386f70db2941bbf60c3c2a1272dd41723aea0",
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/lyrion-v0.1.1/lyrion-0.1.1.tar.gz",
+      "sha256": "90feb1158cb5f6ae3353f2ad32f7427192ca10e1b6434e7f0c1a11ccea58075f",
       "size": 154173,
       "preview": "https://raw.githubusercontent.com/Harmony-NG/harmony-ng-remote-plugins/main/apps/lyrion/preview.png"
     },
@@ -182,11 +182,11 @@
       "id": "roon",
       "type": "app",
       "name": "Roon",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "description": "What Roon plays with its cover, its zones and its music lists. Needs the Roon plugin on the Hub.",
       "author": "guyp2k",
       "api": 1,
-      "min_harmony_version": "4.1.3",
+      "min_harmony_version": "4.2.0",
       "platform": "v4-time64",
       "libc": "static",
       "permissions": [
@@ -195,9 +195,9 @@
       "plugins": [
         "roon"
       ],
-      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/roon-v0.2.1/roon-0.2.1.tar.gz",
-      "sha256": "de8098d9107c5a5ef8ea851638e3731aa0e968d4c09e1e18566a145e7da95730",
-      "size": 161176,
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/roon-v0.2.2/roon-0.2.2.tar.gz",
+      "sha256": "877b0f4f7ef434a76d87eb744c33ee158b9ac1cc7a8f24bc6ffc211a324df588",
+      "size": 161174,
       "preview": "https://raw.githubusercontent.com/Harmony-NG/harmony-ng-remote-plugins/main/apps/roon/preview.png"
     },
     {
