@@ -354,7 +354,7 @@ static void draw_playing(rgb_t *px) {
         return;
     }
     char l[2][TEXT + 32];
-    top(px, s_now.player[0] ? s_now.player : s_now.want[0] ? s_now.want : "Lyrion");
+    top(px, s_now.player[0] ? s_now.player : s_now.want[0] ? s_now.want : "LMS");
     if (s_cover_ok && strcmp(s_jpg_key, s_now.img) == 0) {
         for (int j = 0; j < COVER; j++)
             for (int i = 0; i < COVER; i++) {
@@ -874,11 +874,11 @@ static void refused(long code, const char *err) {
         if (s_kind == LIST_PLAYERS) return;
         if (code == 403 && strstr(err, "install")) note("Not Known to the Hub", "Install this app through the Hub");
         else if (code == 503 && strstr(err, "busy")) note("No Answer Yet", "The Hub is busy with the remote");
-        else if (code == 403 && strstr(err, "takes no")) note("Plugin Too Old", "Update the Lyrion plugin on the Hub");
+        else if (code == 403 && strstr(err, "takes no")) note("Plugin Too Old", "Update the LMS plugin on the Hub");
         else if (code == 403) note("Not Allowed Yet", "Accept this app's permission on the Hub");
         else if (code == 404) note("The Hub Is Too Old", "It cannot pass questions to a plugin yet");
-        else if (code == 503) note("No Lyrion Plugin", "Install and start the Lyrion plugin on the Hub");
-        else if (code == 504) note("No Answer Yet", "The Lyrion plugin on the Hub is silent");
+        else if (code == 503) note("No LMS Plugin", "Install and start the LMS plugin on the Hub");
+        else if (code == 504) note("No Answer Yet", "The LMS plugin on the Hub is silent");
         else note("No Lyrion Yet", err);
     }
 }

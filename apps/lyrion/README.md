@@ -1,4 +1,4 @@
-# Lyrion
+# Player for LMS
 
 What a player of Lyrion Music Server (LMS, Squeezebox) plays, on a screen remote: with its cover, the players,
 the server's lists and the queue.
@@ -10,7 +10,7 @@ the server's lists and the queue.
 The remote has no network: the Hub talks to the server. It needs
 
 1. Hub software with `plugin.call` for remote apps;
-2. the Lyrion Music Server plugin on the Hub (0.1.0 or newer), with a **Lyrion Player** device that works;
+2. the plugin **Player for LMS** on the Hub (0.1.0 or newer), with an **LMS Player** device that works;
 3. this app on the remote, with its permission accepted.
 
 ## The three pages
