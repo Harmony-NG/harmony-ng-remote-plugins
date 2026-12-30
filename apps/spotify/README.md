@@ -31,7 +31,7 @@ The remote has no network: the Hub talks to Spotify. It needs
 
 **Volume, Play, Pause and skip are not the app's.** They do what the activity says, also when another speaker is
 chosen: the volume keys still change the device that sets the level in your room, not the level of the other
-speaker. There is no volume in this app. What wants typing, such as a search, cannot be picked.
+speaker. There is no volume in this app.
 
 A cover takes 5 to 40 seconds: the radio brings a remote 200 to 450 bytes a second, and the app leaves it
 free in between. What you do goes before the next part of it.
