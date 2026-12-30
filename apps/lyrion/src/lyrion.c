@@ -354,7 +354,7 @@ static void draw_playing(rgb_t *px) {
         return;
     }
     char l[2][TEXT + 32];
-    top(px, s_now.player[0] ? s_now.player : s_now.want[0] ? s_now.want : "Lyrion");
+    top(px, s_now.player[0] ? s_now.player : s_now.want[0] ? s_now.want : "LMS");
     if (s_cover_ok && strcmp(s_jpg_key, s_now.img) == 0) {
         for (int j = 0; j < COVER; j++)
             for (int i = 0; i < COVER; i++) {
@@ -417,7 +417,7 @@ static void draw_players(rgb_t *px) {
     }
     static const char *const names[3] = { "Stopped", "Paused", "Playing" };
     top(px, "Players");
-    if (!s_players) text_c(px, &F13, W / 2, 150, s_pseq < 0 ? "Asking Lyrion" : "Lyrion has no players now", SOFT, 255);
+    if (!s_players) text_c(px, &F13, W / 2, 150, s_pseq < 0 ? "Asking LMS" : "LMS has no players now", SOFT, 255);
     for (int i = s_ptop; i < s_players && i < s_ptop + ROWS; i++) {
         const player_t *p = &s_player[i];
         int y = row_box(px, 35 + (i - s_ptop) * ROW_H, i == s_psel), x = W - 17 - text_w(&F12S, names[p->state]);
@@ -462,7 +462,7 @@ static void draw_browse(rgb_t *px) {
         int x = text(px, &F13, 12, 51, "Plays on ", SOFT, 255);
         text_cut(px, &F15, x, 51, s_now.player[0] ? s_now.player : "no player yet", W - 12 - x, WHITE, 255);
     }
-    if (s_list.count <= 0) text_c(px, &F13, W / 2, 150, s_list.count < 0 ? "Asking Lyrion" : "Nothing here", SOFT, 255);
+    if (s_list.count <= 0) text_c(px, &F13, W / 2, 150, s_list.count < 0 ? "Asking LMS" : "Nothing here", SOFT, 255);
     for (int i = s_list.top; i < s_list.count && i < s_list.top + list_rows(); i++) {
         const row_t *r = row_at(i);
         int y = row_box(px, list_y() + (i - s_list.top) * ROW_H, i == s_list.sel), ic = r && s_list.act ? action_icon(r->title) : -1;
@@ -874,12 +874,12 @@ static void refused(long code, const char *err) {
         if (s_kind == LIST_PLAYERS) return;
         if (code == 403 && strstr(err, "install")) note("Not Known to the Hub", "Install this app through the Hub");
         else if (code == 503 && strstr(err, "busy")) note("No Answer Yet", "The Hub is busy with the remote");
-        else if (code == 403 && strstr(err, "takes no")) note("Plugin Too Old", "Update the Lyrion plugin on the Hub");
+        else if (code == 403 && strstr(err, "takes no")) note("Plugin Too Old", "Update the LMS plugin on the Hub");
         else if (code == 403) note("Not Allowed Yet", "Accept this app's permission on the Hub");
         else if (code == 404) note("The Hub Is Too Old", "It cannot pass questions to a plugin yet");
-        else if (code == 503) note("No Lyrion Plugin", "Install and start the Lyrion plugin on the Hub");
-        else if (code == 504) note("No Answer Yet", "The Lyrion plugin on the Hub is silent");
-        else note("No Lyrion Yet", err);
+        else if (code == 503) note("No LMS Plugin", "Install and start the LMS plugin on the Hub");
+        else if (code == 504) note("No Answer Yet", "The LMS plugin on the Hub is silent");
+        else note("No LMS Yet", err);
     }
 }
 

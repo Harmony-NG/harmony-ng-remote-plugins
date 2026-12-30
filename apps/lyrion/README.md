@@ -1,4 +1,4 @@
-# Lyrion
+# Player for LMS
 
 What a player of Lyrion Music Server (LMS, Squeezebox) plays, on a screen remote: with its cover, the players,
 the server's lists and the queue.
@@ -12,15 +12,15 @@ An independent, unofficial project: not made or endorsed by the Lyrion project.
 The remote has no network: the Hub talks to the server. It needs
 
 1. Hub software with `plugin.call` for remote apps;
-2. the Lyrion Music Server plugin on the Hub (0.1.0 or newer), with a **Lyrion Player** device that works;
+2. the plugin **Player for LMS** on the Hub (0.1.0 or newer), with an **LMS Player** device that works;
 3. this app on the remote, with its permission accepted.
 
 ## The three pages
 
 - **Playing**: title, artist, album, cover, time, and Shuffle, Repeat and **Queue**, which opens at the track that
-  plays: pick one to jump to it. With a Lyrion activity in more than one room this is the player of the one that runs.
+  plays: pick one to jump to it. With an LMS activity in more than one room this is the player of the one that runs.
 - **Players**: every player the server has now, with what it does. Pick one for **Control This Player**: the Hub's
-  Lyrion keys and Browse then use it, until the activity ends.
+  LMS keys and Browse then use it, until the activity ends.
 - **Browse**: favorites, radio, playlists, albums, artists and apps. An album, a track or a station opens a page
   first: Play Now, Play Next, Add to Queue. Only Play Now, and a track in the queue, start music.
 
