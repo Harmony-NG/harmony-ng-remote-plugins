@@ -808,6 +808,22 @@ def clock_en(a):
     check(a, 'English of a country has the PM too', here and there and there > here + 10)
 
 
+def logo(a):
+    """Spotify's logo is on every page: in the title bar, on Playing at the time"""
+    def white(x0, x1, y0, f):
+        return sum(min(a.px(x, y, f)) > 240 for y in range(y0, y0 + 21) for x in range(x0, x1))
+
+    def bar():
+        f = a.frame()
+        clock = next(x for x in range(162, 236) if any(sum(a.px(x, y, f)) > 330 for y in range(10, 26)))
+        return 150 < white(clock - 33, clock - 11, 7, f) < 240 and not white(clock - 9, clock, 7, f)
+    a.ready()
+    check(a, 'Playing has it at the time only', not bar() and white(207, 228, 144, a.frame()) > 150)
+    for what, keys in (('Speakers', ['right']), ('a speaker', ['touch 60 230']), ('Browse', ['158', 'right']), ('a list', ['touch 100 147']), ('an album', ['touch 100 100']), ('Queue', ['touch 40 290', 'touch 200 210'])):
+        a.do(*keys, wait=.7)
+        check(a, what + ' has it before the clock', bar())
+
+
 def too_old(a):
     a.until(lambda: a.of('now'))
     a.do(wait=.6)
@@ -862,7 +878,7 @@ CASES = {
     'ends_next': (ends_next, {'env': {'EMU_ENTRY': 'page'}}), 'old_touch': (old_touch, {}), 'frames': (frames, {}), 'dropped': (dropped, {'env': {'EMU_LOSE': '1'}}),
     'sleeps': (sleeps, {}), 'sleeps_asking': (sleeps_asking, {}), 'sleeps_opening': (sleeps_opening, {}), 'open_lost': (open_lost, {}), 'open_lost_asleep': (open_lost_asleep, {}),
     'open_slow': (lambda a: open_too_late(a, 400, 'Spotify is slow: try again'), {}), 'open_no_reply': (lambda a: open_too_late(a, 504, 'no reply from the plugin'), {}), 'open_busy': (open_busy, {}),
-    'clock_24': (clock_24, {'env': {'HNG_LANG': 'de'}}), 'clock_en': (clock_en, {'env': {'HNG_LANG': 'en_US'}}), 'too_old': (too_old, {'silent': {'now'}}), 'monkey': (monkey, {}),
+    'clock_24': (clock_24, {'env': {'HNG_LANG': 'de'}}), 'clock_en': (clock_en, {'env': {'HNG_LANG': 'en_US'}}), 'logo': (logo, {}), 'too_old': (too_old, {'silent': {'now'}}), 'monkey': (monkey, {}),
 }
 
 
