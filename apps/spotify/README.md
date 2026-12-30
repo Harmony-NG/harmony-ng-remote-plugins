@@ -54,3 +54,9 @@ python3 tests/shots.py build/shots                    # pictures of every page
 
 `src/assets.h` has the letters (Latin, Greek and Cyrillic) and the icons; `src/gen_assets.mjs` draws them.
 Letters it does not have show as a question mark.
+
+## Not a Spotify product
+
+This app is an independent, unofficial project. It is not made, sponsored or endorsed by Spotify, and is not affiliated
+with Spotify AB. Spotify is a trademark of Spotify AB. It works with your own Spotify developer app and Premium account, under
+Spotify's own terms.
