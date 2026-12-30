@@ -4,6 +4,8 @@ What Roon plays, on a screen remote: with its cover, the zones, and Roon's own l
 
 ![What plays, the zones, a zone, and browsing](src/screens.png)
 
+An independent, unofficial project: not made or endorsed by Roon Labs.
+
 ## Setup
 
 The remote has no network: the Hub talks to Roon. It needs
