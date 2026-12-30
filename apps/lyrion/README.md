@@ -18,9 +18,9 @@ The remote has no network: the Hub talks to the server. It needs
 ## The three pages
 
 - **Playing**: title, artist, album, cover, time, and Shuffle, Repeat and **Queue**, which opens at the track that
-  plays: pick one to jump to it. With a Lyrion activity in more than one room this is the player of the one that runs.
+  plays: pick one to jump to it. With an LMS activity in more than one room this is the player of the one that runs.
 - **Players**: every player the server has now, with what it does. Pick one for **Control This Player**: the Hub's
-  Lyrion keys and Browse then use it, until the activity ends.
+  LMS keys and Browse then use it, until the activity ends.
 - **Browse**: favorites, radio, playlists, albums, artists and apps. An album, a track or a station opens a page
   first: Play Now, Play Next, Add to Queue. Only Play Now, and a track in the queue, start music.
 
