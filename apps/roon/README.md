@@ -1,4 +1,4 @@
-# Roon
+# Player for Roon
 
 What Roon plays, on a screen remote: with its cover, the zones, and Roon's own lists.
 
