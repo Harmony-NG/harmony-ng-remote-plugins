@@ -5,6 +5,8 @@ the server's lists and the queue.
 
 ![What plays, the players, browsing, a station, albums and the queue](src/screens.png)
 
+An independent, unofficial project: not made or endorsed by the Lyrion project.
+
 ## Setup
 
 The remote has no network: the Hub talks to the server. It needs

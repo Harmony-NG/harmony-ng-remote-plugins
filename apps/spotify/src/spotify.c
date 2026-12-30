@@ -281,14 +281,16 @@ static bool on_arrow(int x, int y) { return x < 56 && y < 33; }
 
 static long clock_now(void) { return s_now.ok ? (s_now.clock + (long)((hng_now_ms() - s_now.when) / 1000)) % 86400 : -1; }
 
-static void top(rgb_t *px, const char *title) {
+/* Spotify wants its logo next to what comes from it: here, but for Playing, which has it at the time */
+static void top(rgb_t *px, const char *title, bool logo) {
     char t[16] = "";
     long m = clock_now() / 60;
     if (s_now.ok && s_app.lang && strncmp(s_app.lang, "en", 2) != 0) snprintf(t, sizeof(t), "%ld:%02ld", m / 60 % 24, m % 60);
     else if (s_now.ok) snprintf(t, sizeof(t), "%ld:%02ld %s", m / 60 % 12 ? m / 60 % 12 : 12, m % 60, m < 720 ? "AM" : "PM");
-    int w = text_w(&F15, t);
+    int w = text_w(&F15, t), right = W - 12 - w - 10;
     back_arrow(px);
-    text_cut(px, &F15, 29, 23, title, W - 12 - w - 10 - 29, WHITE, 255);
+    if (logo) icon(px, IC_LOGO, right -= 22, 7, 255), right -= 10;
+    text_cut(px, &F15, 29, 23, title, right - 29, WHITE, 255);
     text(px, &F15, W - 12 - w, 23, t, LILAC, 255);
 }
 
@@ -355,7 +357,7 @@ static void draw_playing(rgb_t *px) {
         return;
     }
     char l[4][TEXT + 32], text2[TEXT + 40];
-    top(px, s_now.player[0] ? s_now.player : s_now.want[0] ? s_now.want : "Player for Spotify");
+    top(px, s_now.player[0] ? s_now.player : s_now.want[0] ? s_now.want : "Player for Spotify", false);
     if (s_cover_ok && strcmp(s_jpg_key, s_now.img) == 0) {
         for (int j = 0; j < COVER; j++)
             for (int i = 0; i < COVER; i++) {
@@ -410,14 +412,14 @@ static void draw_playing(rgb_t *px) {
 
 static void draw_players(rgb_t *px) {
     if (s_one_open) {
-        top(px, s_one.name);
+        top(px, s_one.name, true);
         int y = row_box(px, 35, true);
         icon(px, IC_CTL, 17, y + 7, 255);
         row_text(px, y, 54, W - 17, "Control This Speaker", s_now.keys ? "Keys and Browse use it" : "Browse uses it", 255);
         return;
     }
     static const char *const names[3] = { "Ready", "Paused", "Playing" };
-    top(px, "Speakers");
+    top(px, "Speakers", true);
     if (!s_players) text_c(px, &F13, W / 2, 150, s_pseq < 0 ? "Asking Spotify" : "Spotify lists no speakers now", SOFT, 255);
     for (int i = s_ptop; i < s_players && i < s_ptop + ROWS; i++) {
         const player_t *p = &s_player[i];
@@ -447,7 +449,7 @@ static row_t *row_at(int idx) { return idx >= 0 && s_row[idx % KEEP].idx == idx 
 
 static void draw_browse(rgb_t *px) {
     if (!s_list.depth) {
-        top(px, "Browse");
+        top(px, "Browse", true);
         for (int i = s_root_top; i < MENUS && i < s_root_top + ROWS; i++) {
             int y = row_box(px, 35 + (i - s_root_top) * ROW_H, i == s_root_sel);
             icon(px, MENU[i].icon, 17, y + 7, 255);
@@ -457,7 +459,7 @@ static void draw_browse(rgb_t *px) {
         scroll_bar(px, 35, ROWS, s_root_top, MENUS);
         return;
     }
-    top(px, s_list.title);
+    top(px, s_list.title, true);
     if (s_list.act) {
         int x = text(px, &F13, 12, 51, "Plays on ", SOFT, 255);
         text_cut(px, &F15, x, 51, s_now.player[0] ? s_now.player : "no speaker yet", W - 12 - x, WHITE, 255);
