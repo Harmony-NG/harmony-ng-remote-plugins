@@ -31,7 +31,7 @@ The remote has no network: the Hub talks to Spotify. It needs
 
 **Volume, Play, Pause and skip are not the app's.** They do what the activity says, also when another speaker is
 chosen: the volume keys still change the device that sets the level in your room, not the level of the other
-speaker. There is no volume in this app. What wants typing, such as a search, cannot be picked.
+speaker. There is no volume in this app.
 
 A cover takes 5 to 40 seconds: the radio brings a remote 200 to 450 bytes a second, and the app leaves it
 free in between. What you do goes before the next part of it.
@@ -54,3 +54,13 @@ python3 tests/shots.py build/shots                    # pictures of every page
 
 `src/assets.h` has the letters (Latin, Greek and Cyrillic) and the icons; `src/gen_assets.mjs` draws them.
 Letters it does not have show as a question mark.
+
+## Privacy, terms, and disconnecting your account
+
+This app is an independent, unofficial project. It is not made, sponsored or endorsed by Spotify, and is not affiliated
+with Spotify AB. Spotify is a trademark of Spotify AB.
+
+The app has no sign-in and stores nothing: it shows what the plugin on your Hub tells it. How to disconnect your account, what
+happens to your data, and the terms of use are in the
+[plugin's README](https://github.com/Harmony-NG/harmony-ng-plugins/blob/main/spotify/README.md#disconnecting-your-account), and
+apply to the app as well.
