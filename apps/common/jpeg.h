@@ -1,4 +1,4 @@
-/* What the Roon and Lyrion apps use of stb_image (public domain, github.com/nothings/stb): JPEG pictures of up to 256 px */
+/* What the Roon, Lyrion and Spotify apps use of stb_image (public domain, github.com/nothings/stb): JPEG pictures of up to 256 px */
 #ifndef JPEG_H
 #define JPEG_H
 #define STBI_ONLY_JPEG
