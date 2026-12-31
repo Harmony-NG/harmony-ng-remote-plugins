@@ -4,7 +4,7 @@
   "api": 1,
   "id": "weather",
   "name": "Weather",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "The weather now, for the next 6 hours and the next 5 days. Needs the Weather plugin on the Hub.",
   "author": "guyp2k",
   "min_harmony_version": "4.1.0",
