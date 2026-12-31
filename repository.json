@@ -214,28 +214,6 @@
       "size": 60921
     },
     {
-      "id": "spotify",
-      "type": "app",
-      "name": "Player for Spotify",
-      "version": "0.1.1",
-      "description": "What plays on your Spotify speakers with its cover, the speakers, your playlists, albums and artists, and what is up next. Needs the plugin Player for Spotify on the Hub. Not made or endorsed by Spotify.",
-      "author": "guyp2k",
-      "api": 1,
-      "min_harmony_version": "4.2.0",
-      "platform": "v4-time64",
-      "libc": "static",
-      "permissions": [
-        "plugin.call"
-      ],
-      "plugins": [
-        "spotify"
-      ],
-      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/spotify-v0.1.1/spotify-0.1.1.tar.gz",
-      "sha256": "448ea487c93e0e12b22b08285ad2215ae8f3a836c7a777a2180b9fad53204fd9",
-      "size": 155620,
-      "preview": "https://raw.githubusercontent.com/Harmony-NG/harmony-ng-remote-plugins/main/apps/spotify/preview.png"
-    },
-    {
       "id": "weather",
       "type": "app",
       "name": "Weather",
