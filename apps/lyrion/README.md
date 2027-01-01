@@ -57,3 +57,29 @@ python3 tests/shots.py build/shots                    # pictures of every page
 
 `src/assets.h` has the letters (Latin, Greek and Cyrillic) and the icons; `src/gen_assets.mjs` draws them.
 Letters it does not have show as a question mark.
+
+## Support Development
+
+If you find this app useful, consider supporting development:
+
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub-pink?style=for-the-badge&logo=github)](https://github.com/sponsors/mase1981)
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/meirmiyara)
+[![PayPal](https://img.shields.io/badge/PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/mmiyara)
+
+Your support helps maintain this app. Thank you!
+
+## Disclaimer
+
+This is an independent community project. It is not affiliated with, endorsed, sponsored or approved by Lyrion, Logitech, the Harmony-NG project or any other company or person named here.
+
+The author does not own, and claims no rights in, the Lyrion products, software, firmware, protocols or APIs this plugin talks to. All product names, logos and trademarks, and all rights in the products and their interfaces, belong to their respective owners and are reserved to them. Names are used only to identify the devices the plugin works with.
+
+The plugin is written from publicly available documentation and from the author's own integrations. Where it was tested on a real device, the README says which device and what was sent. It contains no vendor code, firmware, assets or confidential information, and it ships no credentials, keys or tokens: users bring their own.
+
+The software is provided "as is", without warranty of any kind, express or implied, including fitness for a particular purpose and non-infringement. Use it at your own risk. The author accepts no responsibility or liability for any damage, data loss, malfunction, loss of warranty or service, or any other consequence of using it, including damage to your devices or network. Controlling a device this way may be outside what its manufacturer supports or warrants; you are responsible for following the manufacturer's terms.
+
+If you hold rights in something used here and want it changed or removed, open an issue and it will be handled promptly.
+
+## Maintainer
+
+Meir Miyara. Issues: [hng-intg-lmserver](https://github.com/mase1981/hng-intg-lmserver/issues), where the source of this app is kept too.
