@@ -217,7 +217,7 @@
       "id": "weather",
       "type": "app",
       "name": "Weather",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "description": "The weather now, for the next 6 hours and the next 5 days. Needs the Weather plugin on the Hub.",
       "author": "guyp2k",
       "api": 1,
@@ -229,9 +229,9 @@
         "events",
         "devices"
       ],
-      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/weather-v1.1.0/weather-1.1.0.tar.gz",
-      "sha256": "d114f7b50446abceb417aae75ca4586075fa8d08fe6975939e5beb40c05526ff",
-      "size": 151200,
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/weather-v1.1.1/weather-1.1.1.tar.gz",
+      "sha256": "572777e087b9ebf41831fb2012102d7ed640039a610f33e82e14888b57c729f0",
+      "size": 151159,
       "preview": "https://raw.githubusercontent.com/Harmony-NG/harmony-ng-remote-plugins/main/apps/weather/preview.png"
     }
   ]
