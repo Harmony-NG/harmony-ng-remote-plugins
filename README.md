@@ -21,6 +21,7 @@ These are not Hub plugins (those are in
 | `bt-pair` | app | Bluetooth pairing through the Hub (`bt.pair`, `devices.read`): the SDK's view example |
 | `weather` | app | The weather now, for the next 6 hours and the next 5 days. Needs the Weather plugin on the Hub, see [apps/weather](apps/weather/README.md) |
 | `roon` | app | Player for Roon: what Roon plays with its cover, its zones and its music lists. Needs the Roon plugin on the Hub (`plugin.call`), see [apps/roon](apps/roon/README.md) |
+| `sonos-browser` | app | [Sonos Browser](apps/sonos-browser/README.md) for favourites, playlists, search and Now Playing. Requires sonos-upnp with plugin.call support. |
 | `lyrion` | app | Player for LMS: what a player of Lyrion Music Server plays with its cover, the players, the music lists and the queue. Needs the plugin Player for LMS on the Hub (`plugin.call`), see [apps/lyrion](apps/lyrion/README.md) |
 | `doom` | app | The Doom engine ([doomgeneric](https://github.com/ozkl/doomgeneric), GPL-2.0). No game data: copy your own IWAD over USB, see [apps/doom](apps/doom/README.md) |
 
