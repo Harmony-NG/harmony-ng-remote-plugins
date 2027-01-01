@@ -1,0 +1,29 @@
+{
+  "target": "remote",
+  "type": "app",
+  "api": 1,
+  "id": "sonos-browser",
+  "name": "Sonos",
+  "version": "0.1.0",
+  "platform": "v4-time64",
+  "libc": "static",
+  "entrypoint": "bin/sonos-browser",
+  "draw": "view",
+  "entries": [
+    "apps",
+    "activity"
+  ],
+  "keys": [
+    "back"
+  ],
+  "memory_kb": 2048,
+  "permissions": [
+    "plugin.call"
+  ],
+  "plugins": [
+    "sonos-upnp"
+  ],
+  "author": "taylormadearmy",
+  "description": "Browse and search Sonos favourites and saved playlists. Requires the Sonos UPnP hub plugin with browser support.",
+  "min_harmony_version": "4.2.0"
+}
