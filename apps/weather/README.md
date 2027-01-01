@@ -71,5 +71,6 @@ the icons in that file.
 ## Credits
 
 Weather data by [Open-Meteo.com](https://open-meteo.com)
-([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Letters: Inter, SIL Open Font License
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), rounded to whole numbers; every page with weather
+says so. Location data based on [GeoNames](https://www.geonames.org) (CC BY). Letters: Inter, SIL Open Font License
 1.1 (`LICENSES.md`).

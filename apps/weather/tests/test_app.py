@@ -37,6 +37,8 @@ def pages(a):
     a.do('right')
     three = a.frame()
     check(a, 'three different pages', len({one, two, three}) == 3)
+    credits = [crop(f, 30, 294, 210, 309) for f in (one, two, three)]
+    check(a, 'every page credits Open-Meteo in the same place', len(set(credits)) == 1 and max(credits[0]) - min(credits[0][::3]) > 150)
     a.do('right')
     check(a, 'right stops at the last page', a.frame() == three)
     a.do('left')

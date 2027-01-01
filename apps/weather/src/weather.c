@@ -382,10 +382,13 @@ static void page_dots(rgb_t *px, int page) {
     int x = W / 2 - (18 + 2 * 6 + 2 * 7) / 2;
     for (int i = 0; i < PAGES; i++) {
         int w = i == page ? 18 : 6;
-        box(px, x, H - 14, w, 6, 3, WHITE, WHITE, i == page ? 255 : 102);
+        box(px, x, H - 9, w, 6, 3, WHITE, WHITE, i == page ? 255 : 102);
         x += w + 7;
     }
 }
+
+/* Open-Meteo's license asks for this wherever its data is shown */
+static void credit(rgb_t *px) { text_c(px, &F12, W / 2, H - 15, "Weather data by Open-Meteo.com", SOFT); }
 
 static void tile(rgb_t *px, int x, int id, const char *value, const char *label) {
     box(px, x, 221, 69, 72, 12, WHITE, WHITE, 33);
@@ -527,6 +530,7 @@ static void draw_pages(void) {
         if (i == 0) draw_now(px, &s_wx, clock, now - s_wx.offset - s_wx.at_min);
         else if (i == 1) draw_hours(px, &s_wx, clock, s_wx.at_min + s_wx.offset, now);
         else draw_days(px, &s_wx, clock, (s_wx.at_min + s_wx.offset) / 1440, now / 1440);
+        credit(px);
         page_dots(px, i);
         to_screen(s_page[i], px);
     }
