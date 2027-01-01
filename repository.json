@@ -214,6 +214,27 @@
       "size": 60921
     },
     {
+      "id": "sonos-browser",
+      "type": "app",
+      "name": "Sonos",
+      "version": "0.1.0",
+      "description": "Browse and search Sonos favourites and saved playlists. Requires the Sonos UPnP hub plugin with browser support.",
+      "author": "taylormadearmy",
+      "api": 1,
+      "min_harmony_version": "4.2.0",
+      "platform": "v4-time64",
+      "libc": "static",
+      "permissions": [
+        "plugin.call"
+      ],
+      "plugins": [
+        "sonos-upnp"
+      ],
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/sonos-browser-v0.1.0/sonos-browser-0.1.0.tar.gz",
+      "sha256": "93108cf8620e3f42715d00cd4811f5c635585056402e92379dbc9d8c998504b0",
+      "size": 56976
+    },
+    {
       "id": "weather",
       "type": "app",
       "name": "Weather",
