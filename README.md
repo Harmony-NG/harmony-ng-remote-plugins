@@ -18,6 +18,7 @@ These are not Hub plugins (those are in
 | `original-aurora`, `original-dusk`, `original-tide` | theme | Colour variants of Original, each with its own wallpaper |
 | `signature-glass` | theme | Translucent rows, telephone keypad and a Help shortcut in the footer |
 | `snake` | app | A game: the SDK's canvas example |
+| `blocks` | app | A falling-blocks puzzle game |
 | `bt-pair` | app | Bluetooth pairing through the Hub (`bt.pair`, `devices.read`): the SDK's view example |
 | `weather` | app | The weather now, for the next 6 hours and the next 5 days. Needs the Weather plugin on the Hub, see [apps/weather](apps/weather/README.md) |
 | `roon` | app | Player for Roon: what Roon plays with its cover, its zones and its music lists. Needs the Roon plugin on the Hub (`plugin.call`), see [apps/roon](apps/roon/README.md) |
