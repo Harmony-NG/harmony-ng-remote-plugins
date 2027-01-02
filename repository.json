@@ -182,9 +182,9 @@
       "id": "roon",
       "type": "app",
       "name": "Player for Roon",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "description": "What Roon plays with its cover, its zones and its music lists. Needs the Roon plugin on the Hub.",
-      "author": "guyp2k",
+      "author": "Meir Miyara",
       "api": 1,
       "min_harmony_version": "4.2.0",
       "platform": "v4-time64",
@@ -195,9 +195,9 @@
       "plugins": [
         "roon"
       ],
-      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/roon-v0.2.3/roon-0.2.3.tar.gz",
-      "sha256": "3a10c8a88fc19017e3b253c8fba96fa44dc383de62e33497442a786de52d3e48",
-      "size": 161178,
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/roon-v0.2.4/roon-0.2.4.tar.gz",
+      "sha256": "5b0775f5c72f561564ee1c821cbcf01c3e0abd31040f4253bac791a494916023",
+      "size": 161193,
       "preview": "https://raw.githubusercontent.com/Harmony-NG/harmony-ng-remote-plugins/main/apps/roon/preview.png"
     },
     {
