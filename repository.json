@@ -160,9 +160,9 @@
       "id": "lyrion",
       "type": "app",
       "name": "Player for LMS",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "description": "What a player of Lyrion Music Server plays with its cover, the players, the server's lists and the queue. Needs the plugin Player for LMS on the Hub.",
-      "author": "guyp2k",
+      "author": "Meir Miyara",
       "api": 1,
       "min_harmony_version": "4.2.0",
       "platform": "v4-time64",
@@ -173,9 +173,9 @@
       "plugins": [
         "lyrion"
       ],
-      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/lyrion-v0.1.2/lyrion-0.1.2.tar.gz",
-      "sha256": "e72081128c2fc0fd0d6d39c573b8137a740c29a9cfa3f98a88be188eb4e6ed2a",
-      "size": 154186,
+      "url": "https://github.com/Harmony-NG/harmony-ng-remote-plugins/releases/download/lyrion-v0.1.3/lyrion-0.1.3.tar.gz",
+      "sha256": "4f16f3a65da804e2c49837c027efedd130fc6386941dd73b82519d9440e3d21d",
+      "size": 154192,
       "preview": "https://raw.githubusercontent.com/Harmony-NG/harmony-ng-remote-plugins/main/apps/lyrion/preview.png"
     },
     {
